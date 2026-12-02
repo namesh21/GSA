@@ -5,7 +5,7 @@ import PostGrid from '../components/PostGrid.astro';
 import Pagination from '../components/Pagination.astro';
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
-import { pagePath } from '../data/routes';
+import { pages, pagePath } from '../data/routes';
 import type { Post } from '../lib/posts';
 
 interface Props { lang: Lang; posts: Post[]; current: number; total: number; prev?: string; next?: string }
@@ -15,7 +15,7 @@ const base = pagePath(lang, 'articles');
 const self = current === 1 ? base : `${base}${current}/`;
 const title = current === 1 ? t('nav.articles') : `${t('nav.articles')} · ${t('pagination.page', { n: current, total })}`;
 ---
-<BaseLayout lang={lang} title={title} description={t('site.description')} alternates={{ [lang]: self, ...(current === 1 ? { pt: pagePath('pt', 'articles'), es: pagePath('es', 'articles') } : {}) }}>
+<BaseLayout lang={lang} title={title} description={t('site.description')} alternates={{ [lang]: self, ...(current === 1 ? pages.articles : {}) }}>
   <div class="container-site pt-8">
     <Breadcrumbs lang={lang} items={[{ label: t('nav.home'), href: pagePath(lang, 'home') }, { label: t('nav.articles') }]} />
     <h1 class="mt-8 text-4xl font-semibold">{title}</h1>

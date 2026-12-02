@@ -1,11 +1,11 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import type { Lang } from '../i18n/ui';
+import { langPrefix, type Lang } from '../i18n/ui';
 import type { CityId, RegionId } from '../data/regions';
 
 export type Post = CollectionEntry<'blog'>;
 
 export const postUrl = (post: Post) =>
-  post.data.lang === 'pt' ? `/${post.data.permalink}/` : `/es/${post.data.permalink}/`;
+  `${langPrefix[post.data.lang]}/${post.data.permalink}/`;
 
 const byDate = (a: Post, b: Post) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
 
@@ -18,11 +18,10 @@ export async function getRegionPosts(lang: Lang, region: RegionId, city?: CityId
   return (await getPosts(lang)).filter((p) => p.data.region === region && (!city || p.data.city === city));
 }
 
-/** Versão do mesmo artigo no outro idioma (via translationKey). */
-export async function getTranslation(post: Post): Promise<Post | undefined> {
-  if (!post.data.translationKey) return undefined;
-  const other: Lang = post.data.lang === 'pt' ? 'es' : 'pt';
-  return (await getPosts(other)).find((p) => p.data.translationKey === post.data.translationKey);
+/** Versões do mesmo artigo nos outros idiomas (via translationKey). */
+export async function getTranslations(post: Post): Promise<Post[]> {
+  if (!post.data.translationKey) return [];
+  return (await getPosts()).filter((p) => p.data.lang !== post.data.lang && p.data.translationKey === post.data.translationKey);
 }
 
 export async function getRelated(post: Post, limit = 3): Promise<Post[]> {

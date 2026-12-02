@@ -37,7 +37,8 @@ export const POST: APIRoute = async ({ request }) => {
   const data = {} as Record<Field, string>;
   for (const key of Object.keys(MAX) as Field[]) data[key] = String(form.get(key) ?? '').trim().slice(0, MAX[key]);
   const tipo = form.get('tipo') === 'booking' ? 'booking' : 'contact';
-  const lang = form.get('lang') === 'es' ? 'es' : 'pt';
+  const rawLang = String(form.get('lang') ?? '');
+  const lang = rawLang === 'es' || rawLang === 'en' ? rawLang : 'pt';
 
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email);
   if (!data.nome || !emailOk || !data.mensagem || form.get('consentimento') !== 'sim') return back(false);

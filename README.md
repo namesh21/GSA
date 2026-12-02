@@ -1,6 +1,6 @@
 # guiasanandres.info — Astro + Vercel
 
-Reconstrução do antigo WordPress do Guia San Andrés como portal bilíngue (PT-BR em `/`, ES-CO em `/es/`) sobre as cinco regiões turísticas da Colômbia. Especificação: pasta **"Guia San Andrés & Colômbia — Hub do Projeto"** no Drive (handoff + planilha de redirects/GSC).
+Reconstrução do antigo WordPress do Guia San Andrés como portal trilíngue (PT-BR em `/`, ES-CO em `/es/`, EN em `/en/`) sobre as cinco regiões turísticas da Colômbia. Especificação: pasta **"Guia San Andrés & Colômbia — Hub do Projeto"** no Drive (handoff + planilha de redirects/GSC).
 
 > Na Vercel, importe este repositório com o preset **Astro** (root directory padrão).
 
@@ -19,15 +19,16 @@ Node ≥ 22.18 (os scripts em `scripts/*.ts` rodam com type stripping nativo).
 
 | Caminho | O quê |
 | --- | --- |
-| `src/content/blog/{pt,es}/*.md` | 87 posts migrados (frontmatter validado por Zod em `src/content.config.ts`) |
+| `src/content/blog/{pt,es,en}/*.md` | 87 posts migrados + 11 traduções EN (as mesmas que existem em ES) (frontmatter validado por Zod em `src/content.config.ts`) |
 | `src/content/pillars/{pt,es}/medellin.md` | texto pilar dos hubs `/medellin/` e `/es/medellin/` (ex-páginas "Guia de Medellín") |
-| `src/i18n/ui.ts` | **todas** as strings da interface em PT e ES (tipadas: faltar chave = erro de build) |
+| `src/i18n/ui.ts` | **todas** as strings da interface em PT, ES e EN (tipadas: faltar chave = erro de build) |
 | `src/data/regions.ts` | regiões, cidades, slugs PT/ES, textos dos hubs, termos de busca dos afiliados |
 | `src/data/guide.ts` | passeios, FAQ e passos da landing do guia em Medellín |
 | `src/views/*` | páginas compartilhadas entre idiomas; `src/pages/` só faz o roteamento |
 | `src/components/AffiliateBox.astro` | caixa de afiliados (Booking, Civitatis/GetYourGuide, Hostelworld, seguro) com aviso de afiliação |
 | `src/components/PostCard.astro` | card 16:9 com fallback de imagem por região, tag e data no locale |
 | `src/pages/api/reserva.ts` | endpoint serverless do formulário (webhook e/ou e-mail via Resend) |
+| `src/data/tracking.ts` + `src/components/Tracking.astro` | tags herdadas do WP: Google tag `GT-M6X9ZQG` (GA4), AdSense `ca-pub-3499825448599461`, verificações Google/Bing/Yandex; `public/ads.txt` |
 | `vercel.json` | 301s legados (AMP, categorias, Medellín), `trailingSlash` e headers |
 | `scripts/migrate-wp.ts` | migração WP → Markdown com sanitização de spam |
 | `scripts/check-redirects.ts` | simula os 301 para 189 URLs legadas + varre links internos quebrados; `--live <url>` confere em produção |
@@ -38,6 +39,8 @@ Node ≥ 22.18 (os scripts em `scripts/*.ts` rodam com type stripping nativo).
 PT: `/`, `/caribe/` (+ `/caribe/san-andres/`, `/caribe/cartagena/`, `/caribe/santa-marta/`), `/medellin/`, `/eixo-cafeeiro/` (+ `pereira/`, `salento/`), `/bogota/`, `/cali/`, `/dicas-colombia/`, `/passeios/`, `/guia-turistico-medellin/`, `/contato/`, `/artigos/`, `/politica-de-privacidade/`, posts em `/<slug>/` (Medellín em `/medellin/<slug>/`).
 
 ES: mesmas páginas sob `/es/` (`/es/eje-cafetero/`, `/es/consejos-colombia/`, `/es/tours/`, `/es/contacto/`, `/es/articulos/`, `/es/politica-de-privacidad/`).
+
+EN: `/en/` (`/en/caribbean/`, `/en/medellin/`, `/en/coffee-region/`, `/en/bogota/`, `/en/cali/`, `/en/colombia-tips/`, `/en/tours/`, `/en/medellin-tour-guide/`, `/en/contact/`, `/en/articles/`, `/en/privacy-policy/`).
 
 ## Variáveis de ambiente (Vercel)
 

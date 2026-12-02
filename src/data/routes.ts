@@ -2,12 +2,12 @@ import type { Lang } from '../i18n/ui';
 
 /** Páginas fixas e o caminho equivalente em cada idioma (alimenta menu, hreflang e seletor de idioma). */
 export const pages = {
-  home: { pt: '/', es: '/es/' },
-  tours: { pt: '/passeios/', es: '/es/tours/' },
-  guide: { pt: '/guia-turistico-medellin/', es: '/es/guia-turistico-medellin/' },
-  contact: { pt: '/contato/', es: '/es/contacto/' },
-  privacy: { pt: '/politica-de-privacidade/', es: '/es/politica-de-privacidad/' },
-  articles: { pt: '/artigos/', es: '/es/articulos/' },
+  home: { pt: '/', es: '/es/', en: '/en/' },
+  tours: { pt: '/passeios/', es: '/es/tours/', en: '/en/tours/' },
+  guide: { pt: '/guia-turistico-medellin/', es: '/es/guia-turistico-medellin/', en: '/en/medellin-tour-guide/' },
+  contact: { pt: '/contato/', es: '/es/contacto/', en: '/en/contact/' },
+  privacy: { pt: '/politica-de-privacidade/', es: '/es/politica-de-privacidad/', en: '/en/privacy-policy/' },
+  articles: { pt: '/artigos/', es: '/es/articulos/', en: '/en/articles/' },
 } as const satisfies Record<string, Record<Lang, string>>;
 
 export type PageId = keyof typeof pages;

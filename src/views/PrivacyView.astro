@@ -6,18 +6,19 @@ import type { Lang } from '../i18n/ui';
 import { pages, pagePath } from '../data/routes';
 import { Content as PT } from '../legal/privacidade-pt.md';
 import { Content as ES } from '../legal/privacidade-es.md';
+import { Content as EN } from '../legal/privacy-en.md';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const title = t('nav.privacy');
 ---
-<BaseLayout lang={lang} title={title} description={lang === 'pt' ? 'Como o Guia San Andrés coleta, usa e protege seus dados, links de afiliados e cookies.' : 'Cómo la Guía San Andrés recopila, usa y protege tus datos, enlaces de afiliados y cookies.'} alternates={pages.privacy}>
+<BaseLayout lang={lang} title={title} description={({ pt: 'Como o Guia San Andrés coleta, usa e protege seus dados, links de afiliados e cookies.', es: 'Cómo la Guía San Andrés recopila, usa y protege tus datos, enlaces de afiliados y cookies.', en: 'How Guia San Andrés collects, uses and protects your data, plus affiliate links and cookies.' })[lang]} alternates={pages.privacy}>
   <div class="container-site pt-8">
     <Breadcrumbs lang={lang} items={[{ label: t('nav.home'), href: pagePath(lang, 'home') }, { label: title }]} />
     <div class="mx-auto mt-10 max-w-3xl">
       <h1 class="text-4xl font-semibold sm:text-5xl">{title}</h1>
-      <div class="article-body mt-8">{lang === 'pt' ? <PT /> : <ES />}</div>
+      <div class="article-body mt-8">{lang === 'pt' ? <PT /> : lang === 'es' ? <ES /> : <EN />}</div>
     </div>
   </div>
 </BaseLayout>

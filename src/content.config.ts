@@ -4,7 +4,7 @@ import { z } from 'astro/zod';
 
 export const REGIONS = ['caribe', 'medellin', 'eixo-cafeeiro', 'bogota', 'cali', 'colombia'] as const;
 export const CITIES = ['san-andres', 'cartagena', 'santa-marta', 'pereira', 'salento'] as const;
-export const LANGS = ['pt', 'es'] as const;
+export const LANGS = ['pt', 'es', 'en'] as const;
 
 const blog = defineCollection({
   loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
@@ -21,7 +21,7 @@ const blog = defineCollection({
     lang: z.enum(LANGS),
     /** caminho público sem idioma e sem barras nas pontas, ex.: "medellin/parque-lleras-medellin-guia" */
     permalink: z.string().regex(/^[a-z0-9-]+(\/[a-z0-9-]+)*$/),
-    /** liga as versões PT/ES do mesmo artigo (hreflang) */
+    /** liga as versões PT/ES/EN do mesmo artigo (hreflang) */
     translationKey: z.string().optional(),
     legacyPath: z.string().optional(),
     draft: z.boolean().default(false),

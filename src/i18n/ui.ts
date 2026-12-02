@@ -3,12 +3,14 @@
  * artigos mora aqui — nada de "More Posts", "(required)" ou "Send" soltos.
  * O tipo `UIKey` garante que PT e ES tenham exatamente as mesmas chaves.
  */
-export const languages = { pt: 'Português', es: 'Español' } as const;
+export const languages = { pt: 'Português', es: 'Español', en: 'English' } as const;
 export type Lang = keyof typeof languages;
 export const defaultLang: Lang = 'pt';
-export const htmlLang: Record<Lang, string> = { pt: 'pt-BR', es: 'es-CO' };
-export const hreflang: Record<Lang, string> = { pt: 'pt-br', es: 'es-co' };
-export const ogLocale: Record<Lang, string> = { pt: 'pt_BR', es: 'es_CO' };
+export const htmlLang: Record<Lang, string> = { pt: 'pt-BR', es: 'es-CO', en: 'en' };
+export const hreflang: Record<Lang, string> = { pt: 'pt-br', es: 'es-co', en: 'en' };
+export const ogLocale: Record<Lang, string> = { pt: 'pt_BR', es: 'es_CO', en: 'en_US' };
+/** prefixo de URL de cada idioma (PT fica na raiz) */
+export const langPrefix: Record<Lang, string> = { pt: '', es: '/es', en: '/en' };
 
 const pt = {
   'site.name': 'Guia San Andrés',
@@ -54,7 +56,9 @@ const pt = {
   'post.publishedOn': 'Publicado em',
   'post.updatedOn': 'Atualizado em',
   'post.related': 'Continue lendo',
-  'post.readIn': 'Leia em espanhol',
+  'post.readIn.pt': 'Leia em português',
+  'post.readIn.es': 'Leia em espanhol',
+  'post.readIn.en': 'Leia em inglês',
   'post.backToHub': 'Mais sobre {region}',
   'post.toc': 'Neste artigo',
 
@@ -135,7 +139,7 @@ const pt = {
   'tours.otherRegions': 'Passeios nas outras regiões',
 
   'footer.about':
-    'Guia de viagem independente sobre a Colômbia, escrito em português e espanhol desde 2017. Nenhum conteúdo é patrocinado sem aviso.',
+    'Guia de viagem independente sobre a Colômbia, escrito em português e espanhol desde 2017, e agora também em inglês. Nenhum conteúdo é patrocinado sem aviso.',
   'footer.explore': 'Explorar',
   'footer.site': 'O site',
   'footer.rights': 'Todos os direitos reservados.',
@@ -193,7 +197,9 @@ const es: Record<UIKey, string> = {
   'post.publishedOn': 'Publicado el',
   'post.updatedOn': 'Actualizado el',
   'post.related': 'Sigue leyendo',
-  'post.readIn': 'Leer en portugués',
+  'post.readIn.pt': 'Leer en portugués',
+  'post.readIn.es': 'Leer en español',
+  'post.readIn.en': 'Leer en inglés',
   'post.backToHub': 'Más sobre {region}',
   'post.toc': 'En este artículo',
 
@@ -274,7 +280,7 @@ const es: Record<UIKey, string> = {
   'tours.otherRegions': 'Tours en las demás regiones',
 
   'footer.about':
-    'Guía de viaje independiente sobre Colombia, escrita en portugués y español desde 2017. Ningún contenido es patrocinado sin aviso.',
+    'Guía de viaje independiente sobre Colombia, escrita en portugués y español desde 2017, y ahora también en inglés. Ningún contenido es patrocinado sin aviso.',
   'footer.explore': 'Explorar',
   'footer.site': 'El sitio',
   'footer.rights': 'Todos los derechos reservados.',
@@ -286,4 +292,143 @@ const es: Record<UIKey, string> = {
   'date.locale': 'es-CO',
 };
 
-export const ui: Record<Lang, Record<UIKey, string>> = { pt, es };
+const en: Record<UIKey, string> = {
+  'site.name': 'Guia San Andrés',
+  'site.tagline': 'Colombia travel guide, from San Andrés to Medellín',
+  'site.description':
+    'Colombia tips from people who live here: San Andrés, Cartagena, Medellín, the Coffee Region, Bogotá and Cali. Itineraries, hotels, food and a private guide in Medellín.',
+  'a11y.skip': 'Skip to content',
+  'a11y.menu': 'Open menu',
+  'a11y.closeMenu': 'Close menu',
+  'a11y.mainNav': 'Main navigation',
+  'a11y.breadcrumb': 'You are here',
+  'a11y.langSwitch': 'Language',
+
+  'nav.home': 'Home',
+  'nav.caribe': 'Caribbean & Coast',
+  'nav.medellin': 'Medellín',
+  'nav.eixo-cafeeiro': 'Coffee Region',
+  'nav.bogota': 'Bogotá',
+  'nav.cali': 'Cali',
+  'nav.colombia': 'Colombia Tips',
+  'nav.tours': 'Tours & Guide',
+  'nav.contact': 'Contact',
+  'nav.articles': 'All articles',
+  'nav.privacy': 'Privacy Policy',
+  'nav.regions': 'Regions',
+
+  'home.eyebrow': 'Independent travel guide',
+  'home.title': 'Colombia, told by people who live here',
+  'home.lead':
+    'We started in 2017 writing only about San Andrés. Today we cover the five most visited regions in the country, with practical tips, real prices and a private guide in Medellín.',
+  'home.ctaRegions': 'Choose a destination',
+  'home.ctaGuide': 'Guided tours in Medellín',
+  'home.regionsTitle': 'Five regions, one trip',
+  'home.regionsLead': 'Each hub brings together our guides, itineraries and where to stay.',
+  'home.latest': 'Latest articles',
+  'home.essentials': 'Before you fly',
+  'home.essentialsLead': 'Documents, money, language and what to pack.',
+  'home.guideTitle': 'Medellín with someone who lives there',
+  'home.guideLead':
+    'Private tours of Comuna 13, downtown, Guatapé and El Poblado nightlife. We plan the route together with you.',
+
+  'post.readTime': '{n} min read',
+  'post.publishedOn': 'Published on',
+  'post.updatedOn': 'Updated on',
+  'post.related': 'Keep reading',
+  'post.readIn.pt': 'Read in Portuguese',
+  'post.readIn.es': 'Read in Spanish',
+  'post.readIn.en': 'Read in English',
+  'post.backToHub': 'More about {region}',
+  'post.toc': 'In this article',
+
+  'list.empty': 'No articles here yet. Our first guides for this region are coming soon.',
+  'list.allArticles': 'See all articles',
+  'list.count': '{n} articles',
+  'list.countOne': '1 article',
+  'list.articlesFrom': 'Articles about {region}',
+  'list.cities': 'Destinations',
+
+  'pagination.prev': 'Previous',
+  'pagination.next': 'Next',
+  'pagination.page': 'Page {n} of {total}',
+  'pagination.label': 'Pagination',
+
+  'affiliate.title': 'Plan your trip to {place}',
+  'affiliate.hotels': 'Hotels and guesthouses',
+  'affiliate.hotelsText': 'Compare prices with free cancellation on Booking.com.',
+  'affiliate.hostels': 'Hostels',
+  'affiliate.hostelsText': 'Dorms and private rooms on Hostelworld.',
+  'affiliate.tours': 'Tours and transfers',
+  'affiliate.toursText': 'Tickets and tours rated by other travelers.',
+  'affiliate.insurance': 'Travel insurance',
+  'affiliate.insuranceText': 'A must: private hospitals abroad are expensive.',
+  'affiliate.cta': 'See options',
+  'affiliate.disclosure':
+    'Some links are affiliate links: if you book through them, we earn a small commission at no extra cost to you. We only recommend what we would use ourselves.',
+
+  'guide.badge': 'Private guide in Medellín',
+  'guide.title': 'See Medellín with a guide who lives in the city',
+  'guide.lead':
+    'Private tours of Comuna 13, downtown and Plaza Botero, Guatapé, coffee spots and El Poblado at night. You set the pace; I take care of logistics and safety.',
+  'guide.ctaWhatsapp': 'Message on WhatsApp',
+  'guide.ctaForm': 'Request a quote',
+  'guide.whatsappMessage': 'Hi! I found Guia San Andrés and would like information about tours in Medellín.',
+  'guide.floating': 'Chat with the guide on WhatsApp',
+  'guide.whyTitle': 'Why go with a local guide',
+  'guide.toursTitle': 'Most requested tours',
+  'guide.howTitle': 'How it works',
+  'guide.faqTitle': 'Frequently asked questions',
+  'guide.formTitle': 'Request your itinerary',
+  'guide.formLead': 'I will reply with a suggested route and the price of the tour.',
+  'guide.inlineTitle': 'Want to explore Medellín with me?',
+  'guide.inlineText': 'I run private tours in the city and the surrounding area.',
+  'guide.inlineCta': 'See tours and prices',
+
+  'form.name': 'Your name',
+  'form.email': 'Your email',
+  'form.whatsapp': 'WhatsApp (optional)',
+  'form.date': 'Preferred date',
+  'form.people': 'Number of people',
+  'form.tour': 'Tour you are interested in',
+  'form.tourAny': 'Not sure yet / suggest one',
+  'form.subject': 'Subject',
+  'form.message': 'Your message',
+  'form.messagePlaceholder': 'Tell me what you enjoy, where you are staying and how many days you will be in the city.',
+  'form.required': 'required',
+  'form.optional': 'optional',
+  'form.consent': 'I agree to the use of this data to answer my request, as described in the Privacy Policy.',
+  'form.submit': 'Send message',
+  'form.submitBooking': 'Send request',
+  'form.sending': 'Sending…',
+  'form.success': 'Message sent! I will reply soon by email or WhatsApp.',
+  'form.error': 'Could not send right now. Please try again or message me on WhatsApp.',
+  'form.invalid': 'Please check the highlighted fields.',
+
+  'contact.title': 'Contact',
+  'contact.lead': 'Questions, corrections, partnerships or story ideas? Write to us.',
+  'contact.description': 'Get in touch with the Guia San Andrés team: travel questions, corrections, partnerships and guided tours in Medellín.',
+  'contact.whatsappTitle': 'Tours in Medellín',
+  'contact.whatsappText': 'To book a guided tour, WhatsApp is the fastest way.',
+
+  'tours.title': 'Tours & Guide',
+  'tours.lead':
+    'In Medellín, I am the guide. In the other regions, we recommend well-rated partners for accommodation, tours and insurance.',
+  'tours.description':
+    'Tours in Colombia: a private guide in Medellín and the best tours in San Andrés, Cartagena, the Coffee Region, Bogotá and Cali.',
+  'tours.otherRegions': 'Tours in the other regions',
+
+  'footer.about':
+    'Independent travel guide to Colombia, written in Portuguese and Spanish since 2017, and now in English too. No content is sponsored without disclosure.',
+  'footer.explore': 'Explore',
+  'footer.site': 'The site',
+  'footer.rights': 'All rights reserved.',
+
+  'notFound.title': 'Page not found',
+  'notFound.lead': 'The address may have changed when we reorganized the site by region. Try one of these:',
+  'notFound.home': 'Back to home',
+
+  'date.locale': 'en-US',
+};
+
+export const ui: Record<Lang, Record<UIKey, string>> = { pt, es, en };

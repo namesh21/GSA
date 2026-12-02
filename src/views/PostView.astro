@@ -9,7 +9,7 @@ import { useTranslations, formatDate, readingTime } from '../i18n/utils';
 import { htmlLang } from '../i18n/ui';
 import { getRegion, getCity, regionPath, cityPath } from '../data/regions';
 import { pagePath } from '../data/routes';
-import { postUrl, getTranslation, getRelated, type Post } from '../lib/posts';
+import { postUrl, getTranslations, getRelated, type Post } from '../lib/posts';
 import { breadcrumbSchema } from '../lib/schema';
 
 interface Props { post: Post }
@@ -17,12 +17,12 @@ const { post } = Astro.props;
 const { title, description, pubDate, updatedDate, heroImage, heroAlt, region, city, lang } = post.data;
 const t = useTranslations(lang);
 const { Content, headings } = await render(post);
-const translation = await getTranslation(post);
+const translations = await getTranslations(post);
 const related = await getRelated(post);
 const r = getRegion(region);
 const c = city ? getCity(city) : undefined;
 const url = postUrl(post);
-const alternates = { [lang]: url, ...(translation ? { [translation.data.lang]: postUrl(translation) } : {}) };
+const alternates = { [lang]: url, ...Object.fromEntries(translations.map((tr) => [tr.data.lang, postUrl(tr)])) };
 const minutes = readingTime(post.body);
 const toc = headings.filter((h) => h.depth === 2);
 
@@ -63,7 +63,7 @@ const schema = [
           <span>{t('post.publishedOn')} <time datetime={pubDate.toISOString()}>{formatDate(pubDate, lang)}</time></span>
           {updatedDate && <span>· {t('post.updatedOn')} <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate, lang)}</time></span>}
           <span>· {t('post.readTime', { n: minutes })}</span>
-          {translation && <a href={postUrl(translation)} hreflang={htmlLang[translation.data.lang]} class="rounded-full border border-ink/15 px-3 py-1 font-medium text-ink hover:border-ink/40">{t('post.readIn')}</a>}
+          {translations.map((tr) => <a href={postUrl(tr)} hreflang={htmlLang[tr.data.lang]} class="rounded-full border border-ink/15 px-3 py-1 font-medium text-ink hover:border-ink/40">{t(`post.readIn.${tr.data.lang}`)}</a>)}
         </div>
       </div>
       <figure class="mx-auto mt-10 max-w-5xl overflow-hidden rounded-3xl bg-sea-100">

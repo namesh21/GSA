@@ -5,6 +5,7 @@ A sua privacidade é importante para nós. Esta política explica quais dados o 
 - **Formulários de contato e de reserva**: nome, e-mail, WhatsApp (opcional), data e número de pessoas do passeio e a mensagem que você escrever. Usamos esses dados apenas para responder ao seu pedido.
 - **WhatsApp**: se você falar conosco pelo WhatsApp, a conversa fica sujeita também à política de privacidade do WhatsApp/Meta.
 - **Dados de navegação**: a hospedagem do site (Vercel) registra dados técnicos, como endereço IP e navegador, para segurança e estatísticas agregadas.
+- **Google Analytics**: medimos visitas e páginas mais lidas com o Google Analytics, que usa cookies e identificadores do navegador. Os relatórios que vemos são agregados e não identificam você.
 
 Não vendemos nem compartilhamos seus dados pessoais com terceiros, exceto com os serviços estritamente necessários para entregar a sua mensagem (por exemplo, o provedor de e-mail) ou quando exigido por lei.
 
@@ -18,7 +19,9 @@ Alguns links apontam para parceiros (Booking.com, Hostelworld, GetYourGuide, Civ
 
 ## Cookies
 
-O site não usa cookies próprios de publicidade. Parceiros afiliados e serviços externos incorporados (como vídeos) podem definir cookies próprios quando você clica neles ou os reproduz. Você pode bloquear ou apagar cookies nas configurações do seu navegador.
+O site exibe anúncios do **Google AdSense**. O Google e seus parceiros usam cookies para veicular anúncios com base nas suas visitas a este e a outros sites. Você pode desativar a publicidade personalizada nas [Configurações de anúncios do Google](https://adssettings.google.com/) e saber mais em [Como o Google usa dados de sites parceiros](https://policies.google.com/technologies/partner-sites).
+
+Parceiros afiliados e serviços externos incorporados (como vídeos) também podem definir cookies próprios quando você clica neles ou os reproduz. Você pode bloquear ou apagar cookies nas configurações do seu navegador.
 
 ## Seus direitos
 

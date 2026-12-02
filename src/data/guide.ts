@@ -15,6 +15,14 @@ export const tours: Record<Lang, Tour[]> = {
     { id: 'noite', name: 'Noite em El Poblado', duration: '≈ 4 h', text: 'Provenza e Parque Lleras com quem sabe onde ir e onde não ir. Inclui dicas de segurança e transporte de volta.' },
     { id: 'personalizado', name: 'Roteiro sob medida', duration: 'você escolhe', text: 'Cafés especiais, Jardim Botânico, Parque Arví, compras, futebol no Atanasio Girardot: montamos o dia com você.' },
   ],
+  en: [
+    { id: 'comuna-13', name: 'Comuna 13', duration: '≈ 4 h', text: 'Graffiti, hip-hop and the open-air escalators, with the story of the neighborhood told by someone who knows it. Round trip by metro and Metrocable.' },
+    { id: 'centro', name: 'Downtown and Plaza Botero', duration: '≈ 4 h', text: "Botero's sculptures, the Museo de Antioquia, the Palacio de la Cultura and the street markets, on a safe, unhurried walking route." },
+    { id: 'guatape', name: 'Guatapé and Piedra del Peñol', duration: 'full day', text: 'The 740 steps up the rock, lunch in Guatapé and the streets of colorful zócalos. We arrange private transport or the bus.' },
+    { id: 'gastronomia', name: 'Paisa food and markets', duration: '≈ 4 h', text: 'Bandeja paisa, arepas, fruits you have never seen and a real plaza de mercado. Ideal for your first day.' },
+    { id: 'noite', name: 'El Poblado at night', duration: '≈ 4 h', text: 'Provenza and Parque Lleras with someone who knows where to go and where not to. Includes safety tips and a ride back.' },
+    { id: 'personalizado', name: 'Tailor-made route', duration: 'you choose', text: 'Specialty coffee, the Botanical Garden, Parque Arví, shopping, a football match at the Atanasio Girardot: we plan the day with you.' },
+  ],
   es: [
     { id: 'comuna-13', name: 'Comuna 13', duration: '≈ 4 h', text: 'Grafitis, hip-hop y las escaleras eléctricas al aire libre, con la historia del barrio contada por quien la conoce. Ida y vuelta en metro y Metrocable.' },
     { id: 'centro', name: 'Centro y Plaza Botero', duration: '≈ 4 h', text: 'Las esculturas de Botero, el Museo de Antioquia, el Palacio de la Cultura y el comercio popular, en una ruta a pie segura y sin afán.' },
@@ -32,6 +40,12 @@ export const why: Record<Lang, { title: string; text: string }[]> = {
     { title: 'Segurança em primeiro lugar', text: '“No dar papaya”: horários, bairros e transporte certos para você aproveitar sem susto.' },
     { title: 'Privativo e flexível', text: 'Só você e seu grupo. Mudamos o roteiro no caminho se a chuva ou o cansaço pedirem.' },
   ],
+  en: [
+    { title: 'A local, not a salesman', text: 'I spend a good part of the year in Medellín. I recommend what I would do with friends, not what pays a commission.' },
+    { title: 'Safety first', text: '“No dar papaya”: the right times, neighborhoods and transport so you can enjoy the city without scares.' },
+    { title: 'Private and flexible', text: 'Just you and your group. We change the route on the way if the rain or tired legs call for it.' },
+    { title: 'Spanish and Portuguese', text: 'Tours are led in Spanish or Portuguese. Need English? Say so in your message and I will tell you honestly what is possible.' },
+  ],
   es: [
     { title: 'En español o portugués', text: 'Nada de tours genéricos: explicación y conversación en tu idioma.' },
     { title: 'Residente, no vendedor', text: 'Paso buena parte del año en Medellín. Recomiendo lo que haría con amigos, no lo que deja comisión.' },
@@ -43,6 +57,7 @@ export const why: Record<Lang, { title: string; text: string }[]> = {
 export const steps: Record<Lang, string[]> = {
   pt: ['Você manda datas, número de pessoas e o que gosta pelo WhatsApp ou formulário.', 'Eu respondo com uma sugestão de roteiro e o valor fechado.', 'Combinamos o ponto de encontro (normalmente seu hotel) e pronto.'],
   es: ['Me envías fechas, número de personas y lo que te gusta por WhatsApp o el formulario.', 'Te respondo con una propuesta de ruta y el precio cerrado.', 'Acordamos el punto de encuentro (normalmente tu hotel) y listo.'],
+  en: ['Send your dates, number of people and what you enjoy on WhatsApp or through the form.', 'I reply with a suggested route and a fixed price.', 'We agree on a meeting point (usually your hotel) and that is it.'],
 };
 
 export const faqs: Record<Lang, { q: string; a: string }[]> = {
@@ -52,6 +67,14 @@ export const faqs: Record<Lang, { q: string; a: string }[]> = {
     { q: 'Medellín é segura para turistas?', a: 'Sim, com os cuidados certos. Parte do passeio é justamente mostrar como circular pela cidade sem chamar atenção e quais áreas evitar à noite.' },
     { q: 'Vocês buscam no hotel?', a: 'Normalmente começamos no seu hotel ou num ponto próximo de metrô. Para Guatapé e passeios fora da cidade, combinamos o transporte.' },
     { q: 'Com quanta antecedência devo reservar?', a: 'Quanto antes, melhor, principalmente em dezembro, janeiro e na Feria de las Flores (agosto). Mas vale chamar mesmo em cima da hora.' },
+  ],
+  en: [
+    { q: 'How much does a tour cost?', a: 'It depends on the route, the length and the number of people. Send me your idea and I will reply with a fixed price before you commit to anything.' },
+    { q: 'Which language are the tours in?', a: 'Spanish or Portuguese. If you need English, mention it in your message and I will tell you what is possible for your dates.' },
+    { q: 'Are the tours in groups?', a: 'No. They are all private: just you and the people traveling with you.' },
+    { q: 'Is Medellín safe for tourists?', a: 'Yes, with the right precautions. Part of the tour is showing you how to get around without drawing attention and which areas to avoid at night.' },
+    { q: 'Do you pick up at the hotel?', a: 'We usually start at your hotel or a nearby metro station. For Guatapé and trips outside the city, we arrange transport.' },
+    { q: 'How far ahead should I book?', a: 'The sooner the better, especially in December, January and during the Feria de las Flores (August). But it is worth asking even at the last minute.' },
   ],
   es: [
     { q: '¿Cuánto cuesta el tour?', a: 'Depende de la ruta, la duración y el número de personas. Cuéntame tu idea y te respondo con el precio cerrado antes de cualquier compromiso.' },
