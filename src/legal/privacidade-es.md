@@ -3,8 +3,11 @@ Tu privacidad es importante para nosotros. Esta política explica qué datos rec
 ## Qué datos recopilamos
 
 - **Formularios de contacto y de reserva**: nombre, correo, WhatsApp (opcional), fecha y número de personas del tour y el mensaje que escribas. Usamos estos datos solo para responder a tu solicitud.
+- **Traslado del aeropuerto**: trayecto, dirección, tipo de alojamiento, fechas, número de vuelo, pasajeros y preferencia de conductor, usados para organizar el servicio. Si marcas la opción de concierge, registramos la fecha, la hora y la finalidad de ese consentimiento antes de enviar cualquier mensaje.
+- **Asistente 24 h**: los mensajes que escribes en el chat los procesa Anthropic (proveedor de la IA) para generar la respuesta. Si dejas nombre y WhatsApp, la conversación pasa a nuestro equipo para dar seguimiento a tu solicitud. No envíes contraseñas ni datos de tarjeta.
 - **WhatsApp**: si nos escribes por WhatsApp, la conversación también está sujeta a la política de privacidad de WhatsApp/Meta.
 - **Datos de navegación**: el hosting del sitio (Vercel) registra datos técnicos, como dirección IP y navegador, por seguridad y para estadísticas agregadas.
+- **Google Analytics**: medimos visitas y páginas más leídas con Google Analytics, que usa cookies e identificadores del navegador. Los informes que vemos son agregados y no te identifican.
 
 No vendemos ni compartimos tus datos personales con terceros, salvo con los servicios estrictamente necesarios para entregar tu mensaje (por ejemplo, el proveedor de correo) o cuando la ley lo exija.
 
@@ -18,7 +21,9 @@ Algunos enlaces llevan a aliados (Booking.com, Hostelworld, GetYourGuide, Civita
 
 ## Cookies
 
-El sitio no usa cookies propias de publicidad. Los aliados y los servicios externos incrustados (como videos) pueden instalar sus propias cookies cuando haces clic en ellos o los reproduces. Puedes bloquear o borrar las cookies en la configuración de tu navegador.
+El sitio muestra anuncios de **Google AdSense**. Google y sus socios usan cookies para mostrar anuncios basados en tus visitas a este y a otros sitios. Puedes desactivar la publicidad personalizada en la [Configuración de anuncios de Google](https://adssettings.google.com/) y saber más en [Cómo usa Google los datos de los sitios asociados](https://policies.google.com/technologies/partner-sites).
+
+Los aliados y los servicios externos incrustados (como videos) también pueden instalar sus propias cookies cuando haces clic en ellos o los reproduces. Puedes bloquear o borrar las cookies en la configuración de tu navegador.
 
 ## Tus derechos
 

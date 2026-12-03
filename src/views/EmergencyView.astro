@@ -13,7 +13,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = supportUi[lang];
 const regionIds = Object.keys(regionGuides) as RegionId[];
-const wa = whatsappUrl(lang === 'pt' ? 'Olá! Preciso de ajuda (vim da página de emergência).' : '¡Hola! Necesito ayuda (vengo de la página de emergencia).');
+const wa = whatsappUrl({ pt: 'Olá! Preciso de ajuda (vim da página de emergência).', es: '¡Hola! Necesito ayuda (vengo de la página de emergencia).', en: 'Hi! I need help (coming from the emergency page).' }[lang]);
 const title = s.emergencyTitle;
 const description = s.emergencyLead;
 ---

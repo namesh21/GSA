@@ -60,10 +60,14 @@ function cleanMessages(raw: unknown): Msg[] | null {
   return out.at(-1)!.role === 'user' ? out : null;
 }
 
-const fallback = (lang: 'pt' | 'es', emergency: boolean): Triage => ({
-  reply: lang === 'es'
-    ? `${emergency ? 'Si alguien está en riesgo, marca 123 ahora. ' : ''}No pude procesar tu mensaje ahora. Deja tu WhatsApp y el equipo te contacta.`
-    : `${emergency ? 'Se alguém corre risco, ligue 123 agora. ' : ''}Não consegui processar a sua mensagem agora. Deixe o seu WhatsApp e a equipe fala com você.`,
+const fallbackReply = {
+  pt: (e: boolean) => `${e ? 'Se alguém corre risco, ligue 123 agora. ' : ''}Não consegui processar a sua mensagem agora. Deixe o seu WhatsApp e a equipe fala com você.`,
+  es: (e: boolean) => `${e ? 'Si alguien está en riesgo, marca 123 ahora. ' : ''}No pude procesar tu mensaje ahora. Deja tu WhatsApp y el equipo te contacta.`,
+  en: (e: boolean) => `${e ? 'If anyone is in danger, call 123 now. ' : ''}I couldn’t process your message right now. Leave your WhatsApp number and the team will reach you.`,
+};
+
+const fallback = (lang: 'pt' | 'es' | 'en', emergency: boolean): Triage => ({
+  reply: fallbackReply[lang](emergency),
   category: emergency ? 'emergencia' : 'outro',
   urgency: emergency ? 'critica' : 'normal',
   handling: emergency ? 'emergencia_123' : 'equipe_gsa',
@@ -98,7 +102,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return json({ ok: false, error: 'bad_request' }, 400);
   }
   if (body.website) return json({ ok: true, reply: '' }); // honeypot
-  const lang = body.lang === 'es' ? 'es' : 'pt';
+  const lang = body.lang === 'es' || body.lang === 'en' ? body.lang : 'pt';
   const messages = cleanMessages(body.messages);
   if (!messages) return json({ ok: false, error: 'invalid' }, 422);
 

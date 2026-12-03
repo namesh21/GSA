@@ -16,7 +16,7 @@ const today = new Date(new Date().toISOString().slice(0, 10));
 const order = { alerta: 0, evento: 1, dica: 2 } as const;
 const avisos = (await getCollection('avisos', (a) => a.data.lang === lang && a.data.region === region && (!a.data.until || a.data.until >= today)))
   .sort((a, b) => order[a.data.kind] - order[b.data.kind] || +b.data.date - +a.data.date);
-const fmt = (d: Date) => d.toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'es-CO', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const fmt = (d: Date) => d.toLocaleDateString(({ pt: 'pt-BR', es: 'es-CO', en: 'en-US' } as const)[lang], { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const kindClass = { alerta: 'bg-alert text-white', evento: 'bg-sea-600 text-white', dica: 'bg-sol text-ink' } as const;
 ---
 <section class="container-site py-14" aria-labelledby="now-title">

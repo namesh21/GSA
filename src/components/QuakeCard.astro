@@ -38,7 +38,7 @@ const g = regionGuides[region]!;
         list.firstElementChild!.textContent = m.quakesNone;
         return;
       }
-      const fmt = new Intl.DateTimeFormat(lang === 'pt' ? 'pt-BR' : 'es-CO', { timeZone: 'America/Bogota', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const fmt = new Intl.DateTimeFormat(({ pt: 'pt-BR', es: 'es-CO', en: 'en-US' } as const)[lang], { timeZone: 'America/Bogota', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
       for (const q of quakes.slice(0, 6)) {
         const li = document.createElement('li');
         const strong = q.mag >= 5;

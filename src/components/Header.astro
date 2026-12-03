@@ -3,7 +3,7 @@ import Logo from './Logo.astro';
 import PremiumBar from './PremiumBar.astro';
 import { premiumUi } from '../i18n/premium';
 import { useTranslations, localePath } from '../i18n/utils';
-import { languages, type Lang } from '../i18n/ui';
+import { languages, htmlLang, type Lang } from '../i18n/ui';
 import { hubRegions, citiesOf, regionPath, cityPath } from '../data/regions';
 import { pagePath } from '../data/routes';
 import { supportUi } from '../i18n/support';
@@ -12,8 +12,7 @@ import type { Alternates } from '../layouts/BaseLayout.astro';
 interface Props { lang: Lang; alternates: Alternates }
 const { lang, alternates } = Astro.props;
 const t = useTranslations(lang);
-const other: Lang = lang === 'pt' ? 'es' : 'pt';
-const switchHref = alternates[other] ?? localePath(other, '/');
+const others = (Object.keys(languages) as Lang[]).filter((l) => l !== lang).map((l) => ({ lang: l, href: alternates[l] ?? localePath(l, '/') }));
 const current = Astro.url.pathname;
 const pr = premiumUi[lang];
 const sos = supportUi[lang];
@@ -27,7 +26,8 @@ const extra = [
   { label: t('nav.tours'), href: pagePath(lang, 'tours') },
   { label: t('nav.contact'), href: pagePath(lang, 'contact') },
 ];
-const isActive = (href: string) => href !== '/' && href !== '/es/' && current.startsWith(href);
+const homes = ['/', '/es/', '/en/'];
+const isActive = (href: string) => !homes.includes(href) && current.startsWith(href);
 ---
 
 <PremiumBar lang={lang} />
@@ -64,9 +64,11 @@ const isActive = (href: string) => href !== '/' && href !== '/es/' && current.st
       <a href="tel:123" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-alert px-3 py-1.5 text-sm font-semibold text-white" aria-label={`${sos.sosCall} (${sos.sos})`} data-event="header_123"><span aria-hidden="true">🚨</span>123</a>
       <a href={pagePath(lang, 'emergency')} class="hidden whitespace-nowrap text-sm font-semibold text-alert underline-offset-4 hover:underline 2xl:inline">{sos.sos}</a>
       <a href={pagePath(lang, 'transfer')} class="btn-primary hidden whitespace-nowrap px-4 py-2 sm:inline-flex" data-event="header_transfer">{pr.bookTransfer}</a>
-      <a href={switchHref} hreflang={other === 'pt' ? 'pt-BR' : 'es-CO'} lang={other === 'pt' ? 'pt-BR' : 'es-CO'} class="rounded-full border border-ink/15 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide hover:border-ink/40" aria-label={`${t('a11y.langSwitch')}: ${languages[other]}`}>
-        {other}
-      </a>
+      {others.map((o) => (
+        <a href={o.href} hreflang={htmlLang[o.lang]} lang={htmlLang[o.lang]} class="hidden rounded-full border border-ink/15 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide hover:border-ink/40 sm:inline-block" aria-label={`${t('a11y.langSwitch')}: ${languages[o.lang]}`}>
+          {o.lang}
+        </a>
+      ))}
       <details class="group/menu relative lg:hidden">
         <summary class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full hover:bg-sea-50 [&::-webkit-details-marker]:hidden" aria-label={t('a11y.menu')}>
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="group-open/menu:hidden"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
@@ -86,6 +88,10 @@ const isActive = (href: string) => href !== '/' && href !== '/es/' && current.st
               </li>
             ))}
             {extra.map((item) => <li><a href={item.href} class="block py-3">{item.label}</a></li>)}
+            <li class="flex items-center gap-2 py-3 sm:hidden">
+              <span class="text-sm text-ink-soft">{t('a11y.langSwitch')}:</span>
+              {others.map((o) => <a href={o.href} hreflang={htmlLang[o.lang]} lang={htmlLang[o.lang]} class="rounded-full bg-white px-3 py-1.5 text-sm ring-1 ring-ink/10">{languages[o.lang]}</a>)}
+            </li>
           </ul>
           <div class="premium-surface mt-4 rounded-2xl p-5">
             <p class="font-display text-base font-semibold text-gold">{pr.name}</p>

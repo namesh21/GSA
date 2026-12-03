@@ -39,7 +39,7 @@ const schema = [
   },
 ];
 ---
-<BaseLayout lang={lang} title={title} description={description} alternates={{ pt: regionPath('pt', region), es: regionPath('es', region) }} image={r.image} schema={schema} whatsapp={region === 'medellin'}>
+<BaseLayout lang={lang} title={title} description={description} alternates={{ pt: regionPath('pt', region), es: regionPath('es', region), en: regionPath('en', region) }} image={r.image} schema={schema} whatsapp={region === 'medellin'}>
   <HubHero lang={lang} title={title} intro={r.intro[lang]} eyebrow={r.places} image={r.image} fallback={`/images/fallback/${region}.svg`} crumbs={crumbs}>
     {cities.length > 0 && (
       <ul class="mt-8 flex flex-wrap gap-2" aria-label={t('list.cities')}>

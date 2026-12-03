@@ -17,16 +17,16 @@ const m = cityUi[lang];
 const s = supportUi[lang];
 const segs = Astro.url.pathname.split('/').filter(Boolean);
 const region = segs.find((x) => regions.some((r) => r.id === x) || cities.some((c) => c.id === x)) ?? '';
-const wa = whatsappUrl(lang === 'pt' ? 'Olá! Preciso de ajuda.' : '¡Hola! Necesito ayuda.');
+const wa = whatsappUrl({ pt: 'Olá! Preciso de ajuda.', es: '¡Hola! Necesito ayuda.', en: 'Hi! I need help.' }[lang]);
 const i18n = {
   intro: s.chatIntro, typing: s.chatTyping, ticket: s.chatTicket, error: s.chatError, offline: s.chatOffline,
-  emergency: s.chatEmergency, phoneInvalid: s.phoneInvalid, contactLine: lang === 'pt' ? 'Meu contato' : 'Mi contacto',
+  emergency: s.chatEmergency, phoneInvalid: s.phoneInvalid, contactLine: { pt: 'Meu contato', es: 'Mi contacto', en: 'My contact' }[lang],
 };
 ---
 <div class="fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6" data-help-dock data-lang={lang} data-region={region} data-wa={wa ?? ''} data-i18n={JSON.stringify(i18n)}>
   <section class="absolute bottom-16 right-0 hidden max-h-[calc(100dvh-6rem)] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-ink/10 data-[open]:flex" data-panel aria-label={s.chatTitle} role="dialog">
     <header class="flex shrink-0 items-center justify-between gap-2 bg-ink px-4 py-3 text-white">
-      <button type="button" class="hidden text-sm text-white/80 hover:text-white" data-back aria-label={lang === 'pt' ? 'Voltar' : 'Volver'}>←</button>
+      <button type="button" class="hidden text-sm text-white/80 hover:text-white" data-back aria-label={({ pt: 'Voltar', es: 'Volver', en: 'Back' })[lang]}>←</button>
       <p class="font-display font-semibold" data-title>{s.chatTitle}</p>
       <a href="tel:123" class="ml-auto rounded-full bg-alert px-3 py-1 text-sm font-semibold" data-event="dock_123">🚨 123</a>
       <button type="button" class="grid size-8 place-items-center rounded-full text-lg hover:bg-white/10" data-close aria-label={s.chatClose}>×</button>
@@ -35,7 +35,7 @@ const i18n = {
     <!-- menu -->
     <div class="overflow-y-auto" data-view="menu">
       <button type="button" class="flex w-full items-center gap-3 bg-sol px-4 py-4 text-left font-semibold text-ink" data-open-chat data-event="dock_assistant">
-        <span class="text-xl" aria-hidden="true">💬</span><span>{s.chatOpen}<span class="block text-xs font-normal">{lang === 'pt' ? 'Responde na hora e passa para a equipe quando precisa' : 'Responde al instante y pasa al equipo cuando hace falta'}</span></span>
+        <span class="text-xl" aria-hidden="true">💬</span><span>{s.chatOpen}<span class="block text-xs font-normal">{({ pt: 'Responde na hora e passa para a equipe quando precisa', es: 'Responde al instante y pasa al equipo cuando hace falta', en: 'Answers right away and hands over to the team when needed' })[lang]}</span></span>
       </button>
       <ul class="divide-y divide-ink/10 text-sm">
         {wa && <li><a href={wa} target="_blank" rel="noopener" class="flex items-center gap-3 px-4 py-3 font-semibold text-whatsapp hover:bg-sea-50" data-event="dock_whatsapp"><span aria-hidden="true">📱</span>{s.chatWhatsapp}</a></li>}
@@ -75,7 +75,7 @@ const i18n = {
 
   <button type="button" class="ml-auto flex w-max items-center gap-2 rounded-full bg-ink py-3 pl-3 pr-4 text-sm font-semibold text-white shadow-lg shadow-black/25" data-toggle aria-expanded="false" data-event="help_dock">
     <span class="grid size-7 place-items-center rounded-full bg-sol text-ink" aria-hidden="true">?</span>
-    <span>{lang === 'pt' ? 'Ajuda 24h' : 'Ayuda 24 h'}</span>
+    <span>{({ pt: 'Ajuda 24h', es: 'Ayuda 24 h', en: '24/7 help' })[lang]}</span>
   </button>
 </div>
 

@@ -40,7 +40,7 @@ const clientData = {
   errors: errorText[lang],
   waNumber: hasWhatsApp ? (import.meta.env.PUBLIC_WHATSAPP_NUMBER ?? '').replace(/\D/g, '') : '',
   conciergePath: pagePath(lang, 'concierge'),
-  locale: lang === 'pt' ? 'pt-BR' : 'es-CO',
+  locale: ({ pt: 'pt-BR', es: 'es-CO', en: 'en-US' } as const)[lang],
 };
 const field = 'field';
 const err = (name: string) => `<p class="mt-1 hidden text-sm text-alert" data-error-for="${name}" id="err-${name}"></p>`;

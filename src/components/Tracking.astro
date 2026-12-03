@@ -1,0 +1,19 @@
+---
+/** Analytics, AdSense e metas de verificação (ver src/data/tracking.ts). */
+import { tracking } from '../data/tracking';
+const { googleTag, adsenseClient, verification: v } = tracking;
+const gtagInit = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(googleTag)});`;
+---
+{v.google && <meta name="google-site-verification" content={v.google} />}
+{v.bing && <meta name="msvalidate.01" content={v.bing} />}
+{v.yandex && <meta name="yandex-verification" content={v.yandex} />}
+{v.generic && <meta name="verification" content={v.generic} />}
+{googleTag && (
+  <>
+    <script async src={`https://www.googletagmanager.com/gtag/js?id=${googleTag}`} is:inline></script>
+    <script is:inline set:html={gtagInit} />
+  </>
+)}
+{adsenseClient && (
+  <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`} crossorigin="anonymous" is:inline></script>
+)}

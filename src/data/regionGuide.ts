@@ -25,6 +25,11 @@ const dateEs: GuideItem = { icon: '🍸', title: 'Citas por aplicación', text: 
 const cashPt: GuideItem = { icon: '💵', title: 'Dinheiro', text: 'Saque pesos em caixas eletrônicos dentro de shoppings ou bancos, de dia. Leve notas pequenas para táxi, feira e gorjeta.' };
 const cashEs: GuideItem = { icon: '💵', title: 'Dinero', text: 'Retira pesos en cajeros dentro de centros comerciales o bancos, de día. Lleva billetes pequeños para taxi, mercado y propina.' };
 
+const taxiEn: GuideItem = { icon: '🚕', title: 'Taxi by app', text: 'Order through an app (like DiDi, InDrive or registered taxi apps) instead of hailing a car on the street, especially at night.' };
+const papayaEn: GuideItem = { icon: '📱', title: 'Don’t give papaya', text: 'Local saying for "don’t make it easy": phone away on the street, no jewelry on show, bag in front in crowded places.' };
+const dateEn: GuideItem = { icon: '🍸', title: 'App dates', text: 'Meet in a public place, never leave your drink alone and tell someone where you are. Drink-spiking robberies happen (scopolamine).' };
+const cashEn: GuideItem = { icon: '💵', title: 'Cash', text: 'Withdraw pesos from ATMs inside malls or banks, during the day. Carry small bills for taxis, markets and tips.' };
+
 export const regionGuides: Partial<Record<RegionId, RegionGuide>> = {
   medellin: {
     place: 'Medellín',
@@ -43,10 +48,17 @@ export const regionGuides: Partial<Record<RegionId, RegionGuide>> = {
         { icon: '🚰', title: 'Agua', text: 'El agua del grifo en la ciudad es tratada y potable. En fincas y pueblos, mejor agua embotellada.' },
         cashEs,
       ],
+      en: [
+        { icon: '🚇', title: 'Metro and Metrocable', text: 'The metro is clean, cheap and connects to the cable cars (Comuna 13, Parque Arví). Buy a Cívica card to skip the lines.' },
+        { icon: '🌦️', title: 'Weather', text: 'Spring all year round, at 1,500 m. A light jacket for the evening and an umbrella for the afternoon.' },
+        { icon: '🚰', title: 'Water', text: 'Tap water in the city is treated and safe to drink. On farms and in small towns, stick to bottled water.' },
+        cashEn,
+      ],
     },
     safety: {
       pt: [papayaPt, taxiPt, datePt, { icon: '🗺️', title: 'Onde andar à noite', text: 'Provenza, Parque Lleras e Laureles são os mais movimentados. No Centro, vá de dia e volte antes de escurecer.' }],
       es: [papayaEs, taxiEs, dateEs, { icon: '🗺️', title: 'Dónde salir de noche', text: 'Provenza, Parque Lleras y Laureles son los más movidos. Al Centro ve de día y regresa antes de que oscurezca.' }],
+      en: [papayaEn, taxiEn, dateEn, { icon: '🗺️', title: 'Where to go out at night', text: 'Provenza, Parque Lleras and Laureles are the liveliest. Visit Downtown by day and head back before dark.' }],
     },
     fun: {
       pt: [
@@ -58,6 +70,11 @@ export const regionGuides: Partial<Record<RegionId, RegionGuide>> = {
         { icon: '🎨', title: 'Comuna 13', text: 'Grafiti, escaleras eléctricas y hip-hop, mejor con guía local.' },
         { icon: '🪨', title: 'Guatapé', text: 'Los 740 escalones de la Piedra del Peñol y el pueblo de colores, en un día.' },
         { icon: '💃', title: 'Noche', text: 'Salsa en Laureles, reguetón en Provenza y miradores en Las Palmas.' },
+      ],
+      en: [
+        { icon: '🎨', title: 'Comuna 13', text: 'Graffiti, outdoor escalators and hip-hop, best with a local guide.' },
+        { icon: '🪨', title: 'Guatapé', text: 'The 740 steps of El Peñol Rock and the colorful town, as a day trip.' },
+        { icon: '💃', title: 'Nightlife', text: 'Salsa in Laureles, reggaeton in Provenza and viewpoints in Las Palmas.' },
       ],
     },
   },
@@ -78,10 +95,17 @@ export const regionGuides: Partial<Record<RegionId, RegionGuide>> = {
         { icon: '🚌', title: 'TransMilenio', text: 'Cubre la ciudad, pero se llena en hora pico. Fuera de ella es la forma más barata de moverse.' },
         cashEs,
       ],
+      en: [
+        { icon: '⛰️', title: 'Altitude', text: 'The city sits at 2,600 m. For the first few days, drink water, go easy on alcohol and take Monserrate slowly.' },
+        { icon: '🧥', title: 'Cold and rain', text: 'It is 8 °C to 19 °C almost all year and the weather changes fast: dress in layers and bring a rain jacket.' },
+        { icon: '🚌', title: 'TransMilenio', text: 'The rapid bus covers the city but gets packed at rush hour. Outside it, it is the cheapest way to get around.' },
+        cashEn,
+      ],
     },
     safety: {
       pt: [papayaPt, taxiPt, datePt, { icon: '🗺️', title: 'La Candelaria', text: 'O centro histórico é para o dia. À noite, prefira Usaquén, Zona T e Chapinero.' }],
       es: [papayaEs, taxiEs, dateEs, { icon: '🗺️', title: 'La Candelaria', text: 'El centro histórico es para el día. De noche, mejor Usaquén, Zona T y Chapinero.' }],
+      en: [papayaEn, taxiEn, dateEn, { icon: '🗺️', title: 'La Candelaria', text: 'The historic center is for daytime. At night, go to Usaquén, Zona T or Chapinero.' }],
     },
     fun: {
       pt: [
@@ -93,6 +117,11 @@ export const regionGuides: Partial<Record<RegionId, RegionGuide>> = {
         { icon: '🏛️', title: 'Museo del Oro', text: 'La colección de orfebrería prehispánica más famosa del país.' },
         { icon: '🚡', title: 'Monserrate', text: 'Teleférico o funicular hasta el mirador sobre la ciudad.' },
         { icon: '🍽️', title: 'Comer bien', text: 'La escena gastronómica más fuerte de Colombia, entre la Zona G y Usaquén.' },
+      ],
+      en: [
+        { icon: '🏛️', title: 'Gold Museum', text: 'The most famous collection of pre-Columbian goldwork in the country.' },
+        { icon: '🚡', title: 'Monserrate', text: 'Cable car or funicular up to the viewpoint over the city.' },
+        { icon: '🍽️', title: 'Eat well', text: 'Colombia’s strongest food scene, between Zona G and Usaquén.' },
       ],
     },
   },
@@ -113,10 +142,17 @@ export const regionGuides: Partial<Record<RegionId, RegionGuide>> = {
         { icon: '🚰', title: 'Agua', text: 'Si tienes estómago sensible, mejor agua embotellada los primeros días.' },
         cashEs,
       ],
+      en: [
+        { icon: '☀️', title: 'Heat', text: 'It is hot all year. Light clothes, sunscreen and water always at hand.' },
+        { icon: '🚌', title: 'MIO', text: 'The city bus system runs on a rechargeable card; at night, use an app.' },
+        { icon: '🚰', title: 'Water', text: 'If you have a sensitive stomach, stick to bottled water for the first few days.' },
+        cashEn,
+      ],
     },
     safety: {
       pt: [papayaPt, taxiPt, datePt, { icon: '🗺️', title: 'Onde ficar', text: 'San Antonio, Granada e El Peñón concentram hotéis e restaurantes e são os mais tranquilos para o visitante.' }],
       es: [papayaEs, taxiEs, dateEs, { icon: '🗺️', title: 'Dónde quedarse', text: 'San Antonio, Granada y El Peñón concentran hoteles y restaurantes y son los más tranquilos para el visitante.' }],
+      en: [papayaEn, taxiEn, dateEn, { icon: '🗺️', title: 'Where to stay', text: 'San Antonio, Granada and El Peñón have most hotels and restaurants and are the calmest areas for visitors.' }],
     },
     fun: {
       pt: [
@@ -128,6 +164,11 @@ export const regionGuides: Partial<Record<RegionId, RegionGuide>> = {
         { icon: '💃', title: 'Salsa', text: 'Cali es la capital mundial de la salsa: clase en la tarde, salsoteca en la noche.' },
         { icon: '⛪', title: 'San Antonio', text: 'Barrio colonial con mirador para el atardecer.' },
         { icon: '🌿', title: 'Naturaleza', text: 'Paseo al río Pance y al Km 18, en la montaña.' },
+      ],
+      en: [
+        { icon: '💃', title: 'Salsa', text: 'Cali is the world capital of salsa: a class in the afternoon, a salsa club at night.' },
+        { icon: '⛪', title: 'San Antonio', text: 'Colonial neighborhood with a sunset viewpoint.' },
+        { icon: '🌿', title: 'Nature', text: 'Day trips to the Pance river and to Km 18, up in the hills.' },
       ],
     },
   },
@@ -148,10 +189,17 @@ export const regionGuides: Partial<Record<RegionId, RegionGuide>> = {
         { icon: '🚰', title: 'Agua', text: 'En las islas y en la costa, toma agua embotellada.' },
         cashEs,
       ],
+      en: [
+        { icon: '🎫', title: 'Tourist card', text: 'To enter San Andrés you must pay the island tourist card, usually before boarding.' },
+        { icon: '☀️', title: 'Sun and heat', text: 'Sunscreen, a hat and plenty of water. The Caribbean sun burns even on cloudy days.' },
+        { icon: '🚰', title: 'Water', text: 'On the islands and the coast, drink bottled water.' },
+        cashEn,
+      ],
     },
     safety: {
       pt: [papayaPt, taxiPt, { icon: '🏖️', title: 'Praia e vendedores', text: 'Combine o preço antes de aceitar massagem, passeio de barco ou comida na praia. Nada de "depois a gente vê".' }, { icon: '🌊', title: 'Mar', text: 'Respeite as bandeiras e não nade sozinho em praias sem salva-vidas.' }],
       es: [papayaEs, taxiEs, { icon: '🏖️', title: 'Playa y vendedores', text: 'Acuerda el precio antes de aceptar masajes, paseos en lancha o comida en la playa.' }, { icon: '🌊', title: 'Mar', text: 'Respeta las banderas y no nades solo en playas sin salvavidas.' }],
+      en: [papayaEn, taxiEn, { icon: '🏖️', title: 'Beach vendors', text: 'Agree on the price before accepting a massage, boat trip or food on the beach.' }, { icon: '🌊', title: 'The sea', text: 'Respect the flags and don’t swim alone on beaches without lifeguards.' }],
     },
     fun: {
       pt: [
@@ -163,6 +211,11 @@ export const regionGuides: Partial<Record<RegionId, RegionGuide>> = {
         { icon: '🐠', title: 'Mar de siete colores', text: 'Snorkel en el Acuario y en Johnny Cay, en San Andrés.' },
         { icon: '🏰', title: 'Cartagena', text: 'Ciudad amurallada, Getsemaní e Islas del Rosario.' },
         { icon: '🌴', title: 'Santa Marta', text: 'Parque Tayrona y Minca, entre el mar y la sierra.' },
+      ],
+      en: [
+        { icon: '🐠', title: 'Sea of seven colors', text: 'Snorkeling at El Acuario and Johnny Cay, in San Andrés.' },
+        { icon: '🏰', title: 'Cartagena', text: 'The walled city, Getsemaní and the Rosario Islands.' },
+        { icon: '🌴', title: 'Santa Marta', text: 'Tayrona Park and Minca, between the sea and the mountains.' },
       ],
     },
   },
@@ -181,10 +234,16 @@ export const regionGuides: Partial<Record<RegionId, RegionGuide>> = {
         { icon: '🌧️', title: 'Lluvia', text: 'Llueve mucho en la región. Botas o tenis con buena suela para senderos e impermeable.' },
         { icon: '💵', title: 'Efectivo', text: 'En pueblos como Salento hay pocos cajeros; retira en la ciudad antes de subir.' },
       ],
+      en: [
+        { icon: '🛣️', title: 'Mountain roads', text: 'Curves and fog: travel by day and allow more time than the map says.' },
+        { icon: '🌧️', title: 'Rain', text: 'It rains a lot here. Boots or sneakers with good grip for the trails, plus a rain jacket.' },
+        { icon: '💵', title: 'Cash', text: 'Towns like Salento have few ATMs; withdraw money in the city before heading up.' },
+      ],
     },
     safety: {
       pt: [papayaPt, { icon: '🥾', title: 'Trilhas', text: 'No Vale do Cocora, comece cedo, siga a trilha sinalizada e volte antes de escurecer.' }, taxiPt],
       es: [papayaEs, { icon: '🥾', title: 'Senderos', text: 'En el Valle del Cocora, empieza temprano, sigue el sendero señalizado y regresa antes de que oscurezca.' }, taxiEs],
+      en: [papayaEn, { icon: '🥾', title: 'Trails', text: 'In the Cocora Valley, start early, follow the marked trail and return before dark.' }, taxiEn],
     },
     fun: {
       pt: [
@@ -196,6 +255,11 @@ export const regionGuides: Partial<Record<RegionId, RegionGuide>> = {
         { icon: '🌴', title: 'Valle del Cocora', text: 'Las palmas de cera, árbol nacional, las más altas del mundo.' },
         { icon: '☕', title: 'Fincas cafeteras', text: 'Del cultivo a la taza, con degustación.' },
         { icon: '♨️', title: 'Termales', text: 'Aguas termales de Santa Rosa de Cabal para cerrar el día.' },
+      ],
+      en: [
+        { icon: '🌴', title: 'Cocora Valley', text: 'The wax palms, Colombia’s national tree and the tallest palms in the world.' },
+        { icon: '☕', title: 'Coffee farms', text: 'From plant to cup, with tasting.' },
+        { icon: '♨️', title: 'Hot springs', text: 'The Santa Rosa de Cabal hot springs to end the day.' },
       ],
     },
   },

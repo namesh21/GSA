@@ -22,7 +22,7 @@ const tel = (n: string) => `tel:${n.replace(/[^\d+]/g, '')}`;
       <li class="py-3">
         <p class="flex items-baseline justify-between gap-3">
           <span class="font-semibold">{c.name[lang]}</span>
-          <a href={c.source} target="_blank" rel="noopener" class="shrink-0 text-xs text-ink-soft underline">{lang === 'pt' ? 'fonte' : 'fuente'}</a>
+          <a href={c.source} target="_blank" rel="noopener" class="shrink-0 text-xs text-ink-soft underline">{({ pt: 'fonte', es: 'fuente', en: 'source' })[lang]}</a>
         </p>
         {c.phone && <a href={tel(c.phone)} class="mt-1 inline-block font-semibold text-sea-700 hover:underline">{c.phone}</a>}
         {c.where && <p class="mt-1 text-sm text-ink-soft">{c.where[lang]}</p>}

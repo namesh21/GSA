@@ -24,9 +24,9 @@ export const partnerTools: PartnerTool[] = [
     url: 'https://www.charlesdesena.com.br/guia-hostels-medellin/',
     enabled: false,
     height: 900,
-    title: { pt: 'Onde ficar: guia de hostels', es: 'Dónde quedarse: guía de hostales' },
-    lead: { pt: 'Compare hostels por bairro, preço e estilo antes de reservar.', es: 'Compara hostales por barrio, precio y estilo antes de reservar.' },
-    open: { pt: 'Abrir o guia em tela cheia', es: 'Abrir la guía en pantalla completa' },
+    title: { pt: 'Onde ficar: guia de hostels', es: 'Dónde quedarse: guía de hostales', en: 'Where to stay: hostel guide' },
+    lead: { pt: 'Compare hostels por bairro, preço e estilo antes de reservar.', es: 'Compara hostales por barrio, precio y estilo antes de reservar.', en: 'Compare hostels by neighborhood, price and style before you book.' },
+    open: { pt: 'Abrir o guia em tela cheia', es: 'Abrir la guía en pantalla completa', en: 'Open the guide full screen' },
   },
   {
     id: 'oportunidades',
@@ -34,9 +34,9 @@ export const partnerTools: PartnerTool[] = [
     url: 'https://www.charlesdesena.com.br/mapa-oportunidades-medellin/',
     enabled: false,
     height: 760,
-    title: { pt: 'Onde encontrar', es: 'Dónde encontrar' },
-    lead: { pt: 'Mapa de negócios da cidade: serviços, comércio e oportunidades perto de você.', es: 'Mapa de negocios de la ciudad: servicios, comercio y oportunidades cerca de ti.' },
-    open: { pt: 'Abrir o mapa em tela cheia', es: 'Abrir el mapa en pantalla completa' },
+    title: { pt: 'Onde encontrar', es: 'Dónde encontrar', en: 'Where to find it' },
+    lead: { pt: 'Mapa de negócios da cidade: serviços, comércio e oportunidades perto de você.', es: 'Mapa de negocios de la ciudad: servicios, comercio y oportunidades cerca de ti.', en: 'City business map: services, shops and opportunities near you.' },
+    open: { pt: 'Abrir o mapa em tela cheia', es: 'Abrir el mapa en pantalla completa', en: 'Open the map full screen' },
   },
 ];
 

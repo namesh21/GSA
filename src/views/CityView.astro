@@ -25,9 +25,9 @@ const description = c.intro[lang].length > 158 ? `${c.intro[lang].slice(0, 155).
 ---
 <BaseLayout
   lang={lang}
-  title={`${c.name}: ${lang === 'pt' ? 'guia de viagem' : 'guía de viaje'}`}
+  title={`${c.name}: ${({ pt: 'guia de viagem', es: 'guía de viaje', en: 'travel guide' })[lang]}`}
   description={description}
-  alternates={{ pt: cityPath('pt', city), es: cityPath('es', city) }}
+  alternates={{ pt: cityPath('pt', city), es: cityPath('es', city), en: cityPath('en', city) }}
   image={c.image}
   schema={breadcrumbSchema(Astro.site!, crumbs.map((x, i) => (i === crumbs.length - 1 ? { ...x, href: cityPath(lang, city) } : x)))}
   noindex={posts.length === 0}

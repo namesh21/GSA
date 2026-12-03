@@ -29,7 +29,7 @@ const schema = [
     '@type': 'TouristTrip',
     name: t('guide.title'),
     description: t('guide.lead'),
-    touristType: lang === 'pt' ? 'Viajantes brasileiros e portugueses' : 'Viajeros hispanohablantes',
+    touristType: ({ pt: 'Viajantes brasileiros e portugueses', es: 'Viajeros hispanohablantes', en: 'International travelers' })[lang],
     provider: { '@type': 'Organization', name: t('site.name'), url: new URL(pagePath(lang, 'home'), site).href },
     itinerary: { '@type': 'ItemList', itemListElement: tours[lang].map((tour, i) => ({ '@type': 'ListItem', position: i + 1, name: tour.name, description: tour.text })) },
   },
@@ -40,11 +40,18 @@ const schema = [
   },
   breadcrumbSchema(site, crumbs),
 ];
-const description = lang === 'pt'
-  ? 'Guia turístico particular em Medellín, em português: Comuna 13, Centro, Guatapé, gastronomia e noite em El Poblado. Roteiro sob medida e reserva pelo WhatsApp.'
-  : 'Guía turístico privado en Medellín: Comuna 13, Centro, Guatapé, gastronomía y noche en El Poblado. Ruta a la medida y reserva por WhatsApp.';
+const description = {
+  pt: 'Guia turístico particular em Medellín, em português: Comuna 13, Centro, Guatapé, gastronomia e noite em El Poblado. Roteiro sob medida e reserva pelo WhatsApp.',
+  es: 'Guía turístico privado en Medellín: Comuna 13, Centro, Guatapé, gastronomía y noche en El Poblado. Ruta a la medida y reserva por WhatsApp.',
+  en: 'Private tour guide in Medellín: Comuna 13, downtown, Guatapé, food and El Poblado nightlife. Tailor-made itinerary, booked over WhatsApp.',
+}[lang];
+const pageTitle = {
+  pt: 'Guia turístico em Medellín: passeios privativos em português',
+  es: 'Guía turístico en Medellín: tours privados',
+  en: 'Medellín tour guide: private tours with a local',
+}[lang];
 ---
-<BaseLayout lang={lang} title={lang === 'pt' ? 'Guia turístico em Medellín: passeios privativos em português' : 'Guía turístico en Medellín: tours privados'} description={description} alternates={pages.guide} image="/images/blog/2021-01-comuna-13.jpg" schema={schema} whatsapp>
+<BaseLayout lang={lang} title={pageTitle} description={description} alternates={pages.guide} image="/images/blog/2021-01-comuna-13.jpg" schema={schema} whatsapp>
   <section class="premium-surface relative overflow-hidden">
     <img src="/images/blog/2021-01-comuna-13.jpg" alt="" class="absolute inset-0 h-full w-full object-cover opacity-35" fetchpriority="high" />
     <div class="absolute inset-0 bg-gradient-to-r from-forest-900 via-forest-900/85 to-forest-900/30"></div>

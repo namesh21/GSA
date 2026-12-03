@@ -1,4 +1,4 @@
-import { ui, defaultLang, type Lang, type UIKey } from './ui';
+import { ui, defaultLang, langPrefix, type Lang, type UIKey } from './ui';
 
 export function useTranslations(lang: Lang) {
   return function t(key: UIKey, vars?: Record<string, string | number>): string {
@@ -9,13 +9,14 @@ export function useTranslations(lang: Lang) {
 }
 
 export function getLangFromUrl(url: URL): Lang {
-  return url.pathname.startsWith('/es/') || url.pathname === '/es' ? 'es' : 'pt';
+  for (const l of ['es', 'en'] as const) if (url.pathname === `/${l}` || url.pathname.startsWith(`/${l}/`)) return l;
+  return 'pt';
 }
 
 /** Prefixa o caminho com o idioma: localePath('es', '/medellin/') -> '/es/medellin/' */
 export function localePath(lang: Lang, path: string): string {
   const clean = `/${path.replace(/^\/+/, '')}`.replace(/\/?$/, '/').replace(/^\/\/$/, '/');
-  return lang === defaultLang ? clean : `/es${clean === '/' ? '/' : clean}`;
+  return lang === defaultLang ? clean : `${langPrefix[lang]}${clean}`;
 }
 
 export function formatDate(date: Date, lang: Lang): string {

@@ -13,12 +13,12 @@ export default defineConfig({
   adapter: vercel(),
   i18n: {
     defaultLocale: 'pt',
-    locales: ['pt', 'es'],
+    locales: ['pt', 'es', 'en'],
     routing: { prefixDefaultLocale: false },
   },
   integrations: [
     sitemap({
-      i18n: { defaultLocale: 'pt', locales: { pt: 'pt-BR', es: 'es-CO' } },
+      i18n: { defaultLocale: 'pt', locales: { pt: 'pt-BR', es: 'es-CO', en: 'en' } },
       // cidades sem artigos ainda saem com noindex; mantê-las fora do sitemap
       filter: (page) => !/\/(404|santa-marta|pereira|salento)\/?$/.test(page),
     }),
