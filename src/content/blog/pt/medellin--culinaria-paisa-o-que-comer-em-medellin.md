@@ -20,19 +20,27 @@ A cozinha antioquenha nasceu nas montanhas, com os *arrieros* (tropeiros) que cr
 
 ### Bandeja paisa
 
+![Bandeja paisa com carne, chorizo, ovos fritos, abacate, banana-da-terra, arepa e feijão](/images/blog/2026-12-bandeja-paisa.jpg)
+
 O prato símbolo de Antioquia. Pense num PF brasileiro “turbinado”: feijão vermelho, arroz branco, carne moída, *chicharrón* (um torresmo enorme e crocante), chorizo, ovo frito, banana-da-terra madura, abacate e arepa — tudo no mesmo prato. O feijão é bem parecido com o nosso, só que mais encorpado e temperado com porco.
 
 É uma refeição para comer no almoço, com calma. Se estiver com pouca fome, pergunte por **media bandeja** (meia porção) ou divida com alguém.
 
 ### Sancocho
 
+![Panela de sancocho com milho, mandioca, carne e legumes, servido com arroz](/images/blog/2026-12-sancocho.webp)
+
 Um caldo grosso e reconfortante, primo distante do nosso cozido: leva carnes (frango, costela ou várias misturadas), mandioca, batata, milho em pedaços e banana-da-terra verde. Vem com arroz, abacate e um pouco de limão para espremer por cima. É o prato dos almoços de domingo em família e cai muito bem em dia de chuva — o que em Medellín não falta.
 
 ### Mondongo
 
+![Prato de mondongo com bucho, legumes, abacate e limão](/images/blog/2026-12-mondongo.webp)
+
 Se você gosta de dobradinha, vai se sentir em casa. O mondongo é uma sopa de bucho (*callo*) com carne de porco, chorizo, batata, mandioca e legumes, temperada com cominho e coentro. Os paisas comem com arroz, abacate, banana e arepa. Muita gente torce o nariz antes de provar e depois pede de novo.
 
 ### Frijoles antioqueños
+
+![Feijão cozido em panela de barro com colher de pau](/images/blog/2026-12-frijoles.jpg)
 
 O feijão paisa do dia a dia, cozido com porco e servido com arroz, banana, abacate e arepa. É a versão “simples” da bandeja paisa.
 
@@ -46,9 +54,13 @@ A comida de rua paisa: chorizo grelhado com arepa e limão, empanadas de massa d
 
 ### Mazamorra, natilla e buñuelos
 
+![Buñuelos em um cesto, doce típico do Natal na Colômbia](/images/blog/2026-12-bunuelos.jpg)
+
 Mazamorra é milho cozido servido frio com leite e um pedaço de panela — a “sobremesa” clássica depois da bandeja. Em dezembro, natilla (doce cremoso de milho e panela) e buñuelos (bolinhos fritos de queijo) estão em todas as casas.
 
 ## Aguapanela: a bebida que todo brasileiro acha curiosa
+
+![Caneca de aguapanela com limão, ao lado de blocos e pó de panela](/images/blog/2026-12-aguapanela.jpg)
 
 Panela é a nossa rapadura. E a aguapanela é exatamente isso: **rapadura dissolvida em água**. Parece simples demais, mas é uma das bebidas mais consumidas do país.
 

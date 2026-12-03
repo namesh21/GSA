@@ -20,19 +20,27 @@ La cocina antioqueña nació en las montañas, con los *arrieros* que cruzaban l
 
 ### Bandeja paisa
 
+![Bandeja paisa con carne, chorizo, huevos fritos, aguacate, plátano maduro, arepa y fríjoles](/images/blog/2026-12-bandeja-paisa.jpg)
+
 El plato insignia de Antioquia: fríjoles, arroz, carne molida, chicharrón, chorizo, huevo frito, maduro, aguacate y arepa, todo en el mismo plato. Para los brasileños es como un “PF” recargado: los fríjoles se parecen mucho al feijão, pero más espesos y con sabor a cerdo.
 
 Es comida de almuerzo, para disfrutar con calma. Si no tienes tanta hambre, pide **media bandeja** o compártela.
 
 ### Sancocho
 
+![Olla de sancocho con mazorca, yuca, carne y verduras, servido con arroz](/images/blog/2026-12-sancocho.webp)
+
 Un caldo espeso y reconfortante con carnes (gallina, costilla o mezcladas), yuca, papa, mazorca y plátano verde. Se sirve con arroz, aguacate y limón. Es el plato de los almuerzos familiares de domingo y cae perfecto en un día de lluvia, que en Medellín no faltan.
 
 ### Mondongo
 
+![Plato de mondongo con callo, verduras, aguacate y limón](/images/blog/2026-12-mondongo.webp)
+
 Sopa de callo con carne de cerdo, chorizo, papa, yuca y verduras, sazonada con comino y cilantro. Se come con arroz, aguacate, banano y arepa. Mucha gente duda antes de probarlo y después repite. Los brasileños lo reconocen enseguida: es pariente de su *dobradinha*.
 
 ### Fríjoles antioqueños
+
+![Fríjoles en una olla de barro con cuchara de palo](/images/blog/2026-12-frijoles.jpg)
 
 Los fríjoles paisas de todos los días, cocinados con cerdo y servidos con arroz, maduro, aguacate y arepa. Es la versión “sencilla” de la bandeja paisa.
 
@@ -46,9 +54,13 @@ La comida callejera paisa: chorizo asado con arepa y limón, empanadas de masa d
 
 ### Mazamorra, natilla y buñuelos
 
+![Buñuelos en una canasta, típicos de la Navidad en Colombia](/images/blog/2026-12-bunuelos.jpg)
+
 La mazamorra es maíz cocido servido frío con leche y un pedazo de panela, el “postre” clásico después de la bandeja. En diciembre, la natilla y los buñuelos están en todas las casas.
 
 ## Aguapanela: la bebida que sorprende a los brasileños
+
+![Taza de aguapanela con limón, junto a bloques y panela en polvo](/images/blog/2026-12-aguapanela.jpg)
 
 La aguapanela es, simplemente, **panela disuelta en agua**. Parece demasiado sencilla, pero es una de las bebidas más tomadas del país.
 
