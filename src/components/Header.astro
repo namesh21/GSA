@@ -18,6 +18,7 @@ const nav = hubRegions.map((r) => ({
   children: citiesOf(r.id).map((c) => ({ label: c.name, href: cityPath(lang, c.id) })),
 }));
 const extra = [
+  { label: t('nav.transfer'), href: pagePath(lang, 'transfer') },
   { label: t('nav.tours'), href: pagePath(lang, 'tours') },
   { label: t('nav.contact'), href: pagePath(lang, 'contact') },
 ];

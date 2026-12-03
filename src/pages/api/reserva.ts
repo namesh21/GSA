@@ -1,17 +1,14 @@
 /**
  * Endpoint serverless (Vercel Function) do formulário de reserva/contato.
- * Destinos, configurados por variáveis de ambiente (ver .env.example):
- *   RESERVA_WEBHOOK_URL  -> POST JSON para qualquer webhook (Make, Zapier, n8n, Apps Script)
- *   RESEND_API_KEY + RESERVA_EMAIL_TO -> e-mail via Resend
+ * Destinos: ver src/lib/forward.ts.
  */
 import type { APIRoute } from 'astro';
+import { forwardLead } from '../../lib/forward';
 
 export const prerender = false;
 
 const MAX = { nome: 120, email: 160, whatsapp: 30, data: 10, pessoas: 3, passeio: 120, assunto: 160, mensagem: 3000, origem: 200 } as const;
 type Field = keyof typeof MAX;
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 export const POST: APIRoute = async ({ request }) => {
   const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
@@ -44,41 +41,8 @@ export const POST: APIRoute = async ({ request }) => {
   if (!data.nome || !emailOk || !data.mensagem || form.get('consentimento') !== 'sim') return back(false);
 
   const payload = { tipo, lang, ...data, recebidoEm: new Date().toISOString() };
-  const webhook = import.meta.env.RESERVA_WEBHOOK_URL;
-  const resendKey = import.meta.env.RESEND_API_KEY;
-  const emailTo = import.meta.env.RESERVA_EMAIL_TO;
-
-  if (!webhook && !(resendKey && emailTo)) {
-    console.error('[reserva] nenhum destino configurado (RESERVA_WEBHOOK_URL ou RESEND_API_KEY + RESERVA_EMAIL_TO)');
-    return back(false);
-  }
-
   try {
-    const jobs: Promise<Response>[] = [];
-    if (webhook) {
-      jobs.push(fetch(webhook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }));
-    }
-    if (resendKey && emailTo) {
-      const rows = Object.entries(payload)
-        .filter(([, v]) => v)
-        .map(([k, v]) => `<tr><th align="left" style="padding:4px 12px 4px 0">${esc(k)}</th><td>${esc(String(v)).replace(/\n/g, '<br>')}</td></tr>`)
-        .join('');
-      jobs.push(
-        fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: { authorization: `Bearer ${resendKey}`, 'content-type': 'application/json' },
-          body: JSON.stringify({
-            from: import.meta.env.RESERVA_EMAIL_FROM || 'Guia San Andrés <onboarding@resend.dev>',
-            to: emailTo.split(',').map((s: string) => s.trim()),
-            reply_to: data.email,
-            subject: `${tipo === 'booking' ? 'Reserva Medellín' : 'Contato'} — ${data.nome}`,
-            html: `<table>${rows}</table>`,
-          }),
-        }),
-      );
-    }
-    const results = await Promise.all(jobs);
-    if (results.some((r) => !r.ok)) throw new Error(results.map((r) => r.status).join(','));
+    await forwardLead(payload, { subject: `${tipo === 'booking' ? 'Reserva Medellín' : 'Contato'} — ${data.nome}`, replyTo: data.email });
     return back(true);
   } catch (err) {
     console.error('[reserva] falha ao encaminhar', err);

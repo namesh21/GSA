@@ -29,6 +29,9 @@ Node ≥ 22.18 (os scripts em `scripts/*.ts` rodam com type stripping nativo).
 | `src/components/PostCard.astro` | card 16:9 com fallback de imagem por região, tag e data no locale |
 | `src/pages/api/reserva.ts` | endpoint serverless do formulário (webhook e/ou e-mail via Resend) |
 | `src/data/tracking.ts` + `src/components/Tracking.astro` | tags herdadas do WP: Google tag `GT-M6X9ZQG` (GA4), AdSense `ca-pub-3499825448599461`, verificações Google/Bing/Yandex; `public/ads.txt` |
+| `src/data/transfer.ts` | traslado premium MDE ↔ Medellín: parâmetros de preço (env), `BookingRecord`, validação, noites, segmentação do concierge |
+| `src/components/TransferBooking.astro` + `src/pages/api/traslado.ts` | fluxo de 4 etapas e endpoint que revalida, recalcula e encaminha a pré-reserva (`pending_fleet_check` / `unpaid`) |
+| `src/views/ConciergeView.astro` | vitrine `/concierge-medellin/` (aceita `?h=&n=&reserva=` para reordenar as sugestões; é o destino do QR Code do carro) |
 | `vercel.json` | 301s legados (AMP, categorias, Medellín), `trailingSlash` e headers |
 | `scripts/migrate-wp.ts` | migração WP → Markdown com sanitização de spam |
 | `scripts/check-redirects.ts` | simula os 301 para 189 URLs legadas + varre links internos quebrados; `--live <url>` confere em produção |

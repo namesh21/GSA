@@ -3,6 +3,7 @@ Your privacy matters to us. This policy explains what data **Guia San Andrés** 
 ## What data we collect
 
 - **Contact and booking forms**: name, email, WhatsApp (optional), the date and number of people for the tour, and the message you write. We use this data only to answer your request.
+- **Airport transfer**: route, address, type of accommodation, dates, flight number, passengers and driver preference, used to arrange the service. If you tick the concierge option, we record the date, time and purpose of that consent before sending any message.
 - **WhatsApp**: if you contact us on WhatsApp, the conversation is also subject to WhatsApp/Meta's privacy policy.
 - **Browsing data**: the site's hosting provider (Vercel) logs technical data such as IP address and browser, for security and aggregated statistics.
 - **Google Analytics**: we measure visits and the most-read pages with Google Analytics, which uses cookies and browser identifiers. The reports we see are aggregated and do not identify you.

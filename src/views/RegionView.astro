@@ -41,7 +41,12 @@ const schema = [
         {cities.map((c) => <li><a href={cityPath(lang, c.id)} class="inline-block rounded-full bg-white/15 px-4 py-2 text-sm font-semibold backdrop-blur hover:bg-white/25">{c.name}</a></li>)}
       </ul>
     )}
-    {region === 'medellin' && <div class="mt-8"><a href={pagePath(lang, 'guide')} class="btn-primary">{t('guide.inlineCta')}</a></div>}
+    {region === 'medellin' && (
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={pagePath(lang, 'guide')} class="btn-primary">{t('guide.inlineCta')}</a>
+        <a href={pagePath(lang, 'transfer')} class="btn border border-white/40 text-white hover:bg-white/10">{t('nav.transfer')}</a>
+      </div>
+    )}
   </HubHero>
 
   {Pillar && (

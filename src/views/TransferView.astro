@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import TransferBooking from '../components/TransferBooking.astro';
+import { useTranslations } from '../i18n/utils';
+import { useTransferT } from '../i18n/transfer';
+import type { Lang } from '../i18n/ui';
+import { regionPath } from '../data/regions';
+import { pages, pagePath } from '../data/routes';
+import { quote, formatMoney } from '../data/transfer';
+import { breadcrumbSchema } from '../lib/schema';
+import { whatsappUrl } from '../lib/whatsapp';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const tt = useTransferT(lang);
+const site = Astro.site!;
+const q = quote('one_way');
+const wa = whatsappUrl(tt('concierge.ctaMsg'));
+const crumbs = [
+  { label: t('nav.home'), href: pagePath(lang, 'home') },
+  { label: 'Medellín', href: regionPath(lang, 'medellin') },
+  { label: t('nav.transfer'), href: pagePath(lang, 'transfer') },
+];
+const faqs = ([1, 2, 3, 4, 5] as const).map((n) => ({ q: tt(`faq.q${n}`), a: tt(`faq.a${n}`) }));
+const highlights = [tt('hl.price'), tt('hl.wait'), tt('hl.cancel'), tt('hl.pay')];
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TaxiService',
+    name: tt('meta.title'),
+    description: tt('meta.description'),
+    provider: { '@type': 'Organization', name: t('site.name'), url: new URL(pagePath(lang, 'home'), site).href },
+    areaServed: [{ '@type': 'City', name: 'Medellín' }, { '@type': 'Airport', name: 'Aeropuerto Internacional José María Córdova', iataCode: 'MDE' }],
+    ...(q ? { offers: { '@type': 'Offer', price: q.total, priceCurrency: q.currency } } : {}),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  breadcrumbSchema(site, crumbs),
+];
+---
+<BaseLayout lang={lang} title={tt('meta.title')} description={tt('meta.description')} alternates={pages.transfer} image="/images/blog/2023-01-medellin-colombia.jpg" schema={schema}>
+  <section class="relative overflow-hidden bg-sea-900 text-white">
+    <img src="/images/blog/2023-01-medellin-colombia.jpg" alt="" class="absolute inset-0 h-full w-full object-cover opacity-35" fetchpriority="high" />
+    <div class="absolute inset-0 bg-gradient-to-r from-sea-900 via-sea-900/85 to-sea-900/40"></div>
+    <div class="container-site relative pb-14 pt-8 sm:pb-20">
+      <div class="[&_a]:text-white/80 [&_span]:text-white/80"><Breadcrumbs lang={lang} items={crumbs} /></div>
+      <p class="mt-10 text-xs font-semibold uppercase tracking-[0.16em] text-sun-300">{tt('hero.badge')}</p>
+      <h1 class="mt-3 max-w-3xl text-4xl font-semibold leading-tight sm:text-5xl">{tt('hero.title')}</h1>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-sea-50/90">{tt('hero.lead')}</p>
+      {q && <p class="mt-6 text-2xl font-semibold">{formatMoney(q.total, q.currency, lang)} <span class="text-base font-normal text-sea-100/80">· {tt('hl.price').toLowerCase()}</span></p>}
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#reservar" class="btn-primary">{tt('hero.cta')}</a>
+        {wa && <a href={wa} target="_blank" rel="noopener" class="btn border border-white/40 text-white hover:bg-white/10">WhatsApp</a>}
+      </div>
+    </div>
+  </section>
+
+  <section class="container-site -mt-6 relative">
+    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {highlights.map((h) => <li class="card flex items-center gap-3 p-4 text-sm font-semibold"><span aria-hidden="true" class="text-palm-600">✓</span>{h}</li>)}
+    </ul>
+  </section>
+
+  <section class="container-site py-14 sm:py-16">
+    <div class="grid gap-12 lg:grid-cols-[1.35fr_1fr]">
+      <div id="reservar" class="scroll-mt-24"><TransferBooking lang={lang} /></div>
+      <div>
+        <h2 class="text-3xl font-semibold">{tt('faq.title')}</h2>
+        <div class="mt-6 divide-y divide-ink/10 border-y border-ink/10">
+          {faqs.map((f) => (
+            <details class="group py-4">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <span aria-hidden="true" class="text-xl text-sea-700 transition group-open:rotate-45">+</span>
+              </summary>
+              <p class="mt-3 text-ink-soft">{f.a}</p>
+            </details>
+          ))}
+        </div>
+        <div class="mt-10 rounded-3xl bg-sand-100 p-6">
+          <p class="eyebrow text-coral-600">{tt('concierge.badge')}</p>
+          <h2 class="mt-2 text-2xl font-semibold">{tt('concierge.title')}</h2>
+          <p class="mt-2 text-sm leading-relaxed text-ink-soft">{tt('concierge.lead')}</p>
+          <a href={pagePath(lang, 'concierge')} class="mt-4 inline-block font-semibold text-sea-700 hover:underline">{tt('done.conciergeCta')} →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

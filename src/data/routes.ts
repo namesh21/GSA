@@ -8,6 +8,8 @@ export const pages = {
   contact: { pt: '/contato/', es: '/es/contacto/', en: '/en/contact/' },
   privacy: { pt: '/politica-de-privacidade/', es: '/es/politica-de-privacidad/', en: '/en/privacy-policy/' },
   articles: { pt: '/artigos/', es: '/es/articulos/', en: '/en/articles/' },
+  transfer: { pt: '/traslado-aeroporto-medellin/', es: '/es/traslado-aeropuerto-medellin/', en: '/en/medellin-airport-transfer/' },
+  concierge: { pt: '/concierge-medellin/', es: '/es/concierge-medellin/', en: '/en/concierge-medellin/' },
 } as const satisfies Record<string, Record<Lang, string>>;
 
 export type PageId = keyof typeof pages;
