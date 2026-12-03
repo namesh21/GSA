@@ -4,36 +4,40 @@ import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import { regions, regionPath } from '../data/regions';
 import { pagePath } from '../data/routes';
+import { supportUi } from '../i18n/support';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const year = new Date().getFullYear();
+const sos = supportUi[lang];
 const sitePages = [
-  { label: t('nav.transfer'), href: pagePath(lang, 'transfer') },
-  { label: 'Concierge Medellín', href: pagePath(lang, 'concierge') },
   { label: t('nav.tours'), href: pagePath(lang, 'tours') },
   { label: t('guide.badge'), href: pagePath(lang, 'guide') },
   { label: t('nav.articles'), href: pagePath(lang, 'articles') },
+  { label: sos.emergencyTitle, href: pagePath(lang, 'emergency') },
   { label: t('nav.contact'), href: pagePath(lang, 'contact') },
   { label: t('nav.privacy'), href: pagePath(lang, 'privacy') },
 ];
 ---
 
 <footer class="mt-24 bg-sea-900 text-sea-50">
+  <div class="sea-stripe" aria-hidden="true"></div>
   <div class="container-site grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
     <div class="max-w-sm">
-      <Logo label={t('site.name')} class="[&_span]:text-white" />
+      <Logo label={t('site.name')} inverted />
       <p class="mt-4 text-sm leading-relaxed text-sea-100/80">{t('footer.about')}</p>
+      <p class="mt-4 text-sm leading-relaxed text-sea-100/80">{sos.mission}</p>
+      <a href="tel:123" class="mt-4 inline-flex items-center gap-2 rounded-full bg-alert px-4 py-2 text-sm font-semibold text-white">🚨 {sos.sosCall}</a>
     </div>
     <div>
-      <h2 class="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-sun-300">{t('footer.explore')}</h2>
+      <h2 class="font-sans text-sm font-semibold text-sun-300">{t('footer.explore')}</h2>
       <ul class="mt-4 space-y-2 text-sm">
         {regions.map((r) => <li><a class="text-sea-100/90 hover:text-white" href={regionPath(lang, r.id)}>{r.name[lang]}</a></li>)}
       </ul>
     </div>
     <div>
-      <h2 class="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-sun-300">{t('footer.site')}</h2>
+      <h2 class="font-sans text-sm font-semibold text-sun-300">{t('footer.site')}</h2>
       <ul class="mt-4 space-y-2 text-sm">
         {sitePages.map((p) => <li><a class="text-sea-100/90 hover:text-white" href={p.href}>{p.label}</a></li>)}
       </ul>

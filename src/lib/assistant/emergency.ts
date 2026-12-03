@@ -1,0 +1,2 @@
+/** Palavras que disparam o aviso de 123 na hora (servidor e navegador). */
+export const emergencyPattern = /(socorro|\bhelp\b|emerg[eê]ncia|emergencia|assalt|roub|me robaron|atropel|acidente|accidente|sangr|desmai|inconscient|infart|n[aã]o respira|no respira|amea[cç]|amenaz|sequestr|secuestr|estupr|violaci|abus|agred|faca|cuchill|\barma\b|pistol|\btiros?\b|disparo|filh[oa] perdid|ni[nñ][oa] perdid|escopolamina|burundanga|drogad)/i;

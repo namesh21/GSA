@@ -1,98 +1,93 @@
 ---
-/**
- * Vitrine /concierge-medellin/. Aceita ?h=hotel|airbnb|outro&n=<noites>&reserva=<id>
- * (link da confirmação do traslado e do QR Code do carro) para reordenar as sugestões.
- */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { useTranslations } from '../i18n/utils';
-import { useTransferT } from '../i18n/transfer';
+import HubHero from '../components/HubHero.astro';
 import type { Lang } from '../i18n/ui';
-import { regionPath } from '../data/regions';
+import { useTranslations } from '../i18n/utils';
+import { transferUi } from '../i18n/transfer';
 import { pages, pagePath } from '../data/routes';
-import { breadcrumbSchema } from '../lib/schema';
+import { regionPath } from '../data/regions';
+import { concierge, transferConfig as cfg } from '../data/transfer';
 import { whatsappUrl } from '../lib/whatsapp';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const tt = useTransferT(lang);
-const wa = whatsappUrl(tt('concierge.ctaMsg'));
+const x = transferUi[lang];
+const cats = concierge[lang];
 const crumbs = [
   { label: t('nav.home'), href: pagePath(lang, 'home') },
   { label: 'Medellín', href: regionPath(lang, 'medellin') },
-  { label: tt('concierge.badge'), href: pagePath(lang, 'concierge') },
+  { label: x.conciergeTitle },
 ];
-const cats = [
-  { id: 'tours', icon: '🧭', title: tt('concierge.tours.title'), text: tt('concierge.tours.text'), extra: tt('concierge.tours.dayTrips'), link: { href: pagePath(lang, 'guide'), label: tt('concierge.tours.link') } },
-  { id: 'wellness', icon: '💆', title: tt('concierge.wellness.title'), text: tt('concierge.wellness.text'), extra: tt('concierge.wellness.atHome') },
-  { id: 'vip', icon: '⭐', title: tt('concierge.vip.title'), text: tt('concierge.vip.text') },
-];
-const data = JSON.stringify({ msg: tt('concierge.ctaMsgBooking'), personal: tt('concierge.personal') });
 ---
-<BaseLayout lang={lang} title={tt('concierge.meta.title')} description={tt('concierge.meta.description')} alternates={pages.concierge} image="/images/blog/2021-01-comuna-13.jpg" schema={breadcrumbSchema(Astro.site!, crumbs)} whatsapp>
-  <section class="relative overflow-hidden bg-sea-900 text-white">
-    <img src="/images/blog/2021-01-comuna-13.jpg" alt="" class="absolute inset-0 h-full w-full object-cover opacity-35" fetchpriority="high" />
-    <div class="absolute inset-0 bg-gradient-to-r from-sea-900 via-sea-900/85 to-sea-900/40"></div>
-    <div class="container-site relative pb-16 pt-8 sm:pb-20">
-      <div class="[&_a]:text-white/80 [&_span]:text-white/80"><Breadcrumbs lang={lang} items={crumbs} /></div>
-      <p class="mt-10 text-xs font-semibold uppercase tracking-[0.16em] text-sun-300" data-concierge-eyebrow>{tt('concierge.badge')}</p>
-      <h1 class="mt-3 max-w-3xl text-4xl font-semibold leading-tight sm:text-5xl">{tt('concierge.title')}</h1>
-      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-sea-50/90">{tt('concierge.lead')}</p>
-      <div class="mt-8 flex flex-wrap gap-3">
-        {wa ? <a href={wa} target="_blank" rel="noopener" class="btn-whatsapp" data-concierge-wa>{tt('concierge.cta')}</a>
-            : <a href={pagePath(lang, 'contact')} class="btn-primary">{tt('concierge.contact')}</a>}
-      </div>
-    </div>
-  </section>
+<BaseLayout lang={lang} title={x.conciergeMetaTitle} description={x.conciergeMetaDescription} alternates={pages.concierge} image="/images/blog/2021-01-metrocable.jpg" whatsapp noindex={!cfg.launched}>
+  <HubHero lang={lang} title={x.conciergeTitle} intro={x.conciergeLead} eyebrow="Premium Medellín" premium image="/images/blog/2021-01-metrocable.jpg" fallback="/images/fallback/medellin.svg" crumbs={crumbs} />
 
-  <section class="container-site py-14 sm:py-16" data-concierge data-config={data}>
-    <ul class="grid gap-5 md:grid-cols-3" data-concierge-cats>
-      {cats.map((c) => (
-        <li class="card flex flex-col p-6" data-cat={c.id}>
-          <span class="text-3xl" aria-hidden="true">{c.icon}</span>
-          <h2 class="mt-4 text-xl font-semibold">{c.title}</h2>
-          <p class="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">{c.text}</p>
-          {c.extra && <p class="mt-3 hidden text-sm font-medium text-sea-700" data-cat-extra>{c.extra}</p>}
-          {c.link && <a href={c.link.href} class="mt-4 font-semibold text-sea-700 hover:underline">{c.link.label} →</a>}
-        </li>
-      ))}
-    </ul>
-    <p class="mt-8 max-w-3xl text-sm leading-relaxed text-ink-soft">{tt('concierge.partners')}</p>
-  </section>
+  <div class="container-site py-12" data-concierge data-long={cfg.longStayNights}>
+    <p class="mb-8 hidden rounded-full bg-sun-300/40 px-4 py-2 text-sm font-semibold text-ink" data-segment-note>✨ {x.conciergeFor}</p>
+    {cats.map((cat) => (
+      <section class="mb-14" data-category={cat.id}>
+        <h2 class="text-3xl font-semibold">{cat.title}</h2>
+        <p class="mt-2 text-ink-soft">{cat.lead}</p>
+        <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-items>
+          {cat.items.map((item) => {
+            const wa = whatsappUrl(x.conciergeAskMessage.replace('{item}', item.title));
+            return (
+              <li class="card flex flex-col p-5 transition" data-tags={item.tags.join(' ')}>
+                <span class="text-3xl" aria-hidden="true">{item.icon}</span>
+                <h3 class="mt-3 text-lg font-semibold">{item.title}</h3>
+                <p class="mt-1 flex-1 text-sm text-ink-soft">{item.text}</p>
+                <span class="mt-2 hidden w-fit rounded-full bg-sun-300/50 px-2 py-0.5 text-xs font-semibold" data-badge>{x.conciergeFor}</span>
+                {cat.id === 'tours'
+                  ? <a href={pagePath(lang, 'guide')} class="mt-4 text-sm font-semibold text-sea-700 hover:underline">{t('guide.inlineCta')}</a>
+                  : wa
+                    ? <a href={wa} target="_blank" rel="noopener" class="mt-4 text-sm font-semibold text-whatsapp hover:underline" data-event="concierge_click" data-item={item.id}>{x.conciergeAsk}</a>
+                    : <a href={pagePath(lang, 'contact')} class="mt-4 text-sm font-semibold text-sea-700 hover:underline">{x.conciergeNoWhatsapp}</a>}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
 
-  <section class="container-site">
-    <div class="flex flex-col items-start justify-between gap-6 rounded-3xl bg-sand-100 p-6 sm:flex-row sm:items-center sm:p-10" data-transfer-promo>
-      <div>
-        <h2 class="text-2xl font-semibold">{tt('concierge.transferTitle')}</h2>
-        <p class="mt-2 max-w-xl text-ink-soft">{tt('concierge.transferText')}</p>
-      </div>
-      <a href={pagePath(lang, 'transfer')} class="btn-primary shrink-0">{tt('hero.cta')}</a>
-    </div>
-  </section>
+    <aside class="premium-surface flex flex-wrap items-center justify-between gap-4 rounded-[1.75rem] p-6 sm:p-8">
+      <p class="text-xl font-semibold">{x.conciergeTransfer}</p>
+      <a href={pagePath(lang, 'transfer')} class="btn-primary">{x.conciergeTransferCta}</a>
+    </aside>
+  </div>
 </BaseLayout>
 
 <script>
-  import { conciergePlan, type AccommodationType } from '../data/transfer';
+  // Segmentação vinda da confirmação do traslado: ?hosp=airbnb&noites=5
   const root = document.querySelector<HTMLElement>('[data-concierge]');
   const params = new URLSearchParams(location.search);
-  if (root && (params.has('h') || params.has('n') || params.has('reserva'))) {
-    const { msg, personal } = JSON.parse(root.dataset.config!) as { msg: string; personal: string };
-    const h = params.get('h') as AccommodationType | null;
-    const nights = Number(params.get('n') ?? 0) || 0;
-    const plan = conciergePlan(h && ['hotel', 'airbnb', 'outro'].includes(h) ? h : undefined, nights);
-    const list = root.querySelector<HTMLElement>('[data-concierge-cats]')!;
-    for (const id of plan.order) list.append(list.querySelector(`[data-cat="${id}"]`)!);
-    if (plan.dayTrips) list.querySelector('[data-cat="tours"] [data-cat-extra]')?.classList.remove('hidden');
-    if (plan.atHome) list.querySelector('[data-cat="wellness"] [data-cat-extra]')?.classList.remove('hidden');
-    document.querySelector('[data-concierge-eyebrow]')!.textContent = personal;
-    const id = (params.get('reserva') ?? '').replace(/[^A-Z0-9-]/gi, '').slice(0, 20);
-    const wa = document.querySelector<HTMLAnchorElement>('[data-concierge-wa]');
-    if (id && wa) {
-      const u = new URL(wa.href);
-      u.searchParams.set('text', msg.replace('{id}', id));
-      wa.href = u.href;
+  const hosp = params.get('hosp');
+  const nights = Number(params.get('noites') ?? 0);
+  if (root && (hosp || nights)) {
+    const want = new Set<string>();
+    if (hosp === 'airbnb') want.add('airbnb');
+    if (hosp === 'hotel') want.add('hotel');
+    if (nights >= Number(root.dataset.long)) want.add('long');
+    else if (nights > 0) want.add('short');
+    if (want.size) {
+      root.querySelector('[data-segment-note]')?.classList.remove('hidden');
+      root.querySelectorAll<HTMLUListElement>('[data-items]').forEach((list) => {
+        const items = [...list.children] as HTMLElement[];
+        const match = (el: HTMLElement) => (el.dataset.tags ?? '').split(' ').some((tg) => want.has(tg));
+        items.sort((a, b) => Number(match(b)) - Number(match(a))).forEach((el) => {
+          list.appendChild(el);
+          if (match(el)) {
+            el.classList.add('ring-2', 'ring-sun-300');
+            el.querySelector('[data-badge]')?.classList.remove('hidden');
+          }
+        });
+      });
+      // bem-estar em domicílio sobe para o topo para quem está em Airbnb
+      if (hosp === 'airbnb') {
+        const wellness = root.querySelector('[data-category="wellness"]');
+        const first = root.querySelector('[data-category]');
+        if (wellness && first && wellness !== first) first.before(wellness);
+      }
     }
-    if (id) document.querySelector('[data-transfer-promo]')?.classList.add('hidden');
   }
 </script>

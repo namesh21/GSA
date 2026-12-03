@@ -1,0 +1,62 @@
+---
+/** Tremores dos últimos 7 dias na Colômbia, com distância até o cluster. */
+import type { Lang } from '../i18n/ui';
+import { cityUi } from '../i18n/city';
+import { regionGuides } from '../data/regionGuide';
+import type { RegionId } from '../data/regions';
+
+interface Props { lang: Lang; region: RegionId }
+const { lang, region } = Astro.props;
+const m = cityUi[lang];
+const g = regionGuides[region]!;
+---
+<div class="card p-6" data-quakes data-lang={lang} data-lat={g.lat} data-lon={g.lon} data-place={g.place}>
+  <h3 class="font-display text-lg font-semibold">{m.quakesTitle}</h3>
+  <p class="mt-1 text-sm text-ink-soft">{m.quakesLead}</p>
+  <ol class="mt-4 space-y-2" data-quake-list><li class="text-sm text-ink-soft">{m.quakesLoading}</li></ol>
+  <p class="mt-4 rounded-xl bg-sea-50 p-3 text-sm">{m.quakesWhat}</p>
+  <p class="mt-3 text-[0.7rem] text-ink-soft">{m.quakesSource} <a href="https://www.sgc.gov.co/sismos" target="_blank" rel="noopener" class="underline">sgc.gov.co</a></p>
+</div>
+
+<script>
+  import { distanceKm, type Quake } from '../lib/quakes';
+  import { cityUi } from '../i18n/city';
+
+  document.querySelectorAll<HTMLElement>('[data-quakes]').forEach(async (box) => {
+    const lang = (box.dataset.lang ?? 'pt') as 'pt' | 'es';
+    const m = cityUi[lang];
+    const list = box.querySelector<HTMLElement>('[data-quake-list]')!;
+    const lat = Number(box.dataset.lat);
+    const lon = Number(box.dataset.lon);
+    try {
+      const res = await fetch('/api/sismos/');
+      if (!res.ok) throw new Error();
+      const { quakes } = (await res.json()) as { quakes: Quake[] };
+      list.innerHTML = '';
+      if (!quakes.length) {
+        list.innerHTML = `<li class="text-sm text-ink-soft"></li>`;
+        list.firstElementChild!.textContent = m.quakesNone;
+        return;
+      }
+      const fmt = new Intl.DateTimeFormat(({ pt: 'pt-BR', es: 'es-CO', en: 'en-US' } as const)[lang], { timeZone: 'America/Bogota', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      for (const q of quakes.slice(0, 6)) {
+        const li = document.createElement('li');
+        const strong = q.mag >= 5;
+        li.className = 'flex items-start gap-3';
+        li.innerHTML = '<span class="grid size-11 shrink-0 place-items-center rounded-xl font-display text-sm font-semibold"></span><span class="min-w-0 text-sm"><a class="block truncate font-semibold hover:underline" target="_blank" rel="noopener"></a><span class="block text-xs text-ink-soft"></span></span>';
+        const badge = li.querySelector('span')!;
+        badge.textContent = q.mag.toFixed(1);
+        badge.classList.add(...(strong ? ['bg-alert', 'text-white'] : q.mag >= 4 ? ['bg-sol', 'text-ink'] : ['bg-sea-50', 'text-ink']));
+        if (strong) badge.title = m.quakesStrong;
+        const a = li.querySelector('a')!;
+        a.href = q.url;
+        a.textContent = q.place;
+        li.querySelector('span span')!.textContent = `${fmt.format(q.time)} · ${distanceKm(lat, lon, q.lat, q.lon)} km ${m.quakesFrom} ${box.dataset.place} · ${m.quakesDepth} ${q.depth} km`;
+        list.append(li);
+      }
+    } catch {
+      list.innerHTML = `<li class="text-sm text-ink-soft"></li>`;
+      list.firstElementChild!.textContent = m.quakesError;
+    }
+  });
+</script>

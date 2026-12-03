@@ -1,90 +1,528 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import TransferBooking from '../components/TransferBooking.astro';
-import { useTranslations } from '../i18n/utils';
-import { useTransferT } from '../i18n/transfer';
 import type { Lang } from '../i18n/ui';
-import { regionPath } from '../data/regions';
+import { useTranslations } from '../i18n/utils';
+import { transferUi } from '../i18n/transfer';
+import { errorText } from '../i18n/transfer';
 import { pages, pagePath } from '../data/routes';
-import { quote, formatMoney } from '../data/transfer';
+import { regionPath } from '../data/regions';
+import { transferConfig as cfg, zones } from '../data/transfer';
+import { hasWhatsApp } from '../lib/whatsapp';
 import { breadcrumbSchema } from '../lib/schema';
-import { whatsappUrl } from '../lib/whatsapp';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const tt = useTransferT(lang);
-const site = Astro.site!;
-const q = quote('one_way');
-const wa = whatsappUrl(tt('concierge.ctaMsg'));
+const x = transferUi[lang];
+const v = cfg.vehicle;
+const today = new Date().toISOString().slice(0, 10);
 const crumbs = [
   { label: t('nav.home'), href: pagePath(lang, 'home') },
   { label: 'Medellín', href: regionPath(lang, 'medellin') },
-  { label: t('nav.transfer'), href: pagePath(lang, 'transfer') },
+  { label: x.badge, href: pagePath(lang, 'transfer') },
 ];
-const faqs = ([1, 2, 3, 4, 5] as const).map((n) => ({ q: tt(`faq.q${n}`), a: tt(`faq.a${n}`) }));
-const highlights = [tt('hl.price'), tt('hl.wait'), tt('hl.cancel'), tt('hl.pay')];
+const fromPrice = Math.round((Math.min(...zones.filter((z) => z.id !== 'llanogrande').map((z) => z.baseFare)) * (1 + cfg.marginPct / 100)) / 1000) * 1000;
 const schema = [
   {
     '@context': 'https://schema.org',
     '@type': 'TaxiService',
-    name: tt('meta.title'),
-    description: tt('meta.description'),
-    provider: { '@type': 'Organization', name: t('site.name'), url: new URL(pagePath(lang, 'home'), site).href },
-    areaServed: [{ '@type': 'City', name: 'Medellín' }, { '@type': 'Airport', name: 'Aeropuerto Internacional José María Córdova', iataCode: 'MDE' }],
-    ...(q ? { offers: { '@type': 'Offer', price: q.total, priceCurrency: q.currency } } : {}),
+    name: x.metaTitle,
+    description: x.metaDescription,
+    areaServed: { '@type': 'City', name: 'Medellín' },
+    provider: { '@type': 'Organization', name: t('site.name') },
   },
-  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
-  breadcrumbSchema(site, crumbs),
+  breadcrumbSchema(Astro.site!, crumbs),
 ];
+const clientData = {
+  lang,
+  ui: x,
+  errors: errorText[lang],
+  waNumber: hasWhatsApp ? (import.meta.env.PUBLIC_WHATSAPP_NUMBER ?? '').replace(/\D/g, '') : '',
+  conciergePath: pagePath(lang, 'concierge'),
+  locale: ({ pt: 'pt-BR', es: 'es-CO', en: 'en-US' } as const)[lang],
+};
+const field = 'field';
+const err = (name: string) => `<p class="mt-1 hidden text-sm text-alert" data-error-for="${name}" id="err-${name}"></p>`;
 ---
-<BaseLayout lang={lang} title={tt('meta.title')} description={tt('meta.description')} alternates={pages.transfer} image="/images/blog/2023-01-medellin-colombia.jpg" schema={schema}>
-  <section class="relative overflow-hidden bg-sea-900 text-white">
-    <img src="/images/blog/2023-01-medellin-colombia.jpg" alt="" class="absolute inset-0 h-full w-full object-cover opacity-35" fetchpriority="high" />
-    <div class="absolute inset-0 bg-gradient-to-r from-sea-900 via-sea-900/85 to-sea-900/40"></div>
-    <div class="container-site relative pb-14 pt-8 sm:pb-20">
+<BaseLayout lang={lang} title={x.metaTitle} description={x.metaDescription} alternates={pages.transfer} image="/images/blog/2023-01-medellin-colombia.jpg" schema={schema} whatsapp noindex={!cfg.launched}>
+  <section class="premium-surface relative overflow-hidden">
+    <img src="/images/blog/2023-01-medellin-colombia.jpg" alt="" class="absolute inset-0 h-full w-full object-cover opacity-25" fetchpriority="high" />
+    <div class="absolute inset-0 bg-gradient-to-r from-forest-900 via-forest-900/90 to-forest-900/40"></div>
+    <div class="container-site relative pb-12 pt-8 sm:pb-16">
       <div class="[&_a]:text-white/80 [&_span]:text-white/80"><Breadcrumbs lang={lang} items={crumbs} /></div>
-      <p class="mt-10 text-xs font-semibold uppercase tracking-[0.16em] text-sun-300">{tt('hero.badge')}</p>
-      <h1 class="mt-3 max-w-3xl text-4xl font-semibold leading-tight sm:text-5xl">{tt('hero.title')}</h1>
-      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-sea-50/90">{tt('hero.lead')}</p>
-      {q && <p class="mt-6 text-2xl font-semibold">{formatMoney(q.total, q.currency, lang)} <span class="text-base font-normal text-sea-100/80">· {tt('hl.price').toLowerCase()}</span></p>}
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a href="#reservar" class="btn-primary">{tt('hero.cta')}</a>
-        {wa && <a href={wa} target="_blank" rel="noopener" class="btn border border-white/40 text-white hover:bg-white/10">WhatsApp</a>}
-      </div>
+      <p class="mt-10 font-display text-sm font-semibold text-gold">Premium Medellín</p>
+      <h1 class="mt-3 max-w-3xl text-3xl font-semibold leading-tight sm:text-5xl">{x.title}</h1>
+      <p class="mt-4 max-w-2xl text-lg text-sea-50/90">{x.lead}</p>
+      <ul class="mt-6 grid max-w-3xl gap-2 text-sm sm:grid-cols-2">
+        {x.perks.map((p) => <li class="flex gap-2"><span aria-hidden="true" class="text-gold">✓</span>{p}</li>)}
+      </ul>
     </div>
   </section>
 
-  <section class="container-site -mt-6 relative">
-    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {highlights.map((h) => <li class="card flex items-center gap-3 p-4 text-sm font-semibold"><span aria-hidden="true" class="text-palm-600">✓</span>{h}</li>)}
-    </ul>
-  </section>
+  {!cfg.launched && (
+    <p class="border-b border-sun-300/60 bg-sun-300/25 px-4 py-2.5 text-center text-sm font-medium text-ink">{x.beta}</p>
+  )}
 
-  <section class="container-site py-14 sm:py-16">
-    <div class="grid gap-12 lg:grid-cols-[1.35fr_1fr]">
-      <div id="reservar" class="scroll-mt-24"><TransferBooking lang={lang} /></div>
-      <div>
-        <h2 class="text-3xl font-semibold">{tt('faq.title')}</h2>
-        <div class="mt-6 divide-y divide-ink/10 border-y border-ink/10">
-          {faqs.map((f) => (
-            <details class="group py-4">
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
-                {f.q}
-                <span aria-hidden="true" class="text-xl text-sea-700 transition group-open:rotate-45">+</span>
-              </summary>
-              <p class="mt-3 text-ink-soft">{f.a}</p>
-            </details>
-          ))}
+  <section class="container-site py-10 sm:py-14" id="reservar" data-transfer-root data-config={JSON.stringify(clientData)}>
+    <ol class="mb-8 grid grid-cols-4 gap-2 text-xs font-semibold sm:text-sm" data-stepper aria-hidden="true">
+      {x.steps.map((s, i) => (
+        <li class="flex flex-col gap-2" data-stepper-item={i + 1}>
+          <span class="h-1.5 rounded-full bg-ink/10 transition-colors" data-bar></span>
+          <span class="text-ink-soft"><span class="sm:hidden">{i + 1}</span><span class="hidden sm:inline">{i + 1}. {s}</span></span>
+        </li>
+      ))}
+    </ol>
+
+    <div class="grid gap-8 lg:grid-cols-[1fr_22rem]">
+      <form action="/api/traslado/" method="post" class="card p-5 sm:p-8" novalidate data-transfer-form>
+        <input type="hidden" name="lang" value={lang} />
+        <div class="hidden" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <p class="sr-only" aria-live="polite" data-step-announcer></p>
+
+        <!-- Etapa 1 -->
+        <fieldset data-step="1" class="space-y-6">
+          <legend class="text-2xl font-semibold">{x.steps[0]}</legend>
+
+          <div>
+            <p class="label">{x.direction}</p>
+            <div class="grid gap-3 sm:grid-cols-2">
+              {[['airport_to_city', x.dirArrival, x.dirArrivalHint, '🛬'], ['city_to_airport', x.dirDeparture, x.dirDepartureHint, '🛫']].map(([val, label, hint, icon], i) => (
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-ink/15 bg-white p-4 has-[:checked]:border-sea-600 has-[:checked]:bg-sea-50 has-[:checked]:ring-2 has-[:checked]:ring-sea-500/30">
+                  <input type="radio" name="direction" value={val} checked={i === 0} class="sr-only" />
+                  <span class="text-2xl" aria-hidden="true">{icon}</span>
+                  <span><span class="block font-semibold">{label}</span><span class="text-sm text-ink-soft">{hint}</span></span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p class="label">{x.tripType}</p>
+            <div class="inline-flex rounded-full border border-ink/15 bg-white p-1">
+              <label class="cursor-pointer rounded-full px-4 py-2 text-sm font-semibold has-[:checked]:bg-sea-600 has-[:checked]:text-white"><input type="radio" name="tripType" value="one_way" checked class="sr-only" />{x.oneWay}</label>
+              <label class="cursor-pointer rounded-full px-4 py-2 text-sm font-semibold has-[:checked]:bg-sea-600 has-[:checked]:text-white"><input type="radio" name="tripType" value="return" class="sr-only" />{x.roundTrip}</label>
+            </div>
+            <p class="mt-1.5 text-sm text-ink-soft">{x.roundTripHint.replace('{pct}', String(cfg.returnDiscountPct))}</p>
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label class="label" for="tr-zone">{x.zone}</label>
+              <select class={field} id="tr-zone" name="zone" required aria-describedby="err-zone">
+                {zones.map((z) => <option value={z.id}>{z.name[lang]} · {z.minutes} min</option>)}
+              </select>
+              <Fragment set:html={err('zone')} />
+            </div>
+            <div>
+              <label class="label" for="tr-acc">{x.accommodation}</label>
+              <select class={field} id="tr-acc" name="accommodationType">
+                <option value="hotel">{x.accHotel}</option>
+                <option value="airbnb">{x.accAirbnb}</option>
+                <option value="outro">{x.accOther}</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="label" for="tr-address">{x.address}</label>
+            <input class={field} id="tr-address" name="address" required maxlength="200" placeholder={x.addressPlaceholder} autocomplete="street-address" aria-describedby="err-address" />
+            <Fragment set:html={err('address')} />
+          </div>
+
+          <div class="rounded-2xl bg-sand-100 p-4 sm:p-5">
+            <div class="grid gap-5 sm:grid-cols-3">
+              <div>
+                <label class="label" for="tr-flight" data-label-arrival={x.flightNumberArrival} data-label-departure={x.flightNumberDeparture}>{x.flightNumberArrival}</label>
+                <input class={field} id="tr-flight" name="flightNumber" required maxlength="10" placeholder={x.flightPlaceholder} autocapitalize="characters" aria-describedby="err-flightNumber" />
+                <Fragment set:html={err('flightNumber')} />
+              </div>
+              <div>
+                <label class="label" for="tr-date" data-label-arrival={x.landingDate} data-label-departure={x.departureDate}>{x.landingDate}</label>
+                <input class={field} id="tr-date" name="flightDate" type="date" min={today} required aria-describedby="err-flightDate" />
+                <Fragment set:html={err('flightDate')} />
+              </div>
+              <div>
+                <label class="label" for="tr-time" data-label-arrival={x.landingTime} data-label-departure={x.departureTime}>{x.landingTime}</label>
+                <input class={field} id="tr-time" name="flightTime" type="time" required aria-describedby="err-flightTime" />
+                <Fragment set:html={err('flightTime')} />
+              </div>
+            </div>
+            <label class="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" name="international" checked class="h-4 w-4 accent-sea-600" /> {x.international}</label>
+            <p class="mt-3 text-sm text-sea-700" data-pickup-note>{x.pickupArrival}</p>
+          </div>
+
+          <div class="rounded-2xl bg-sand-100 p-4 sm:p-5" data-return-block hidden>
+            <p class="font-semibold" data-return-title data-title-arrival={x.returnTitleArrival} data-title-departure={x.returnTitleDeparture}>{x.returnTitleDeparture}</p>
+            <div class="mt-4 grid gap-5 sm:grid-cols-3">
+              <div>
+                <label class="label" for="tr-rflight">{x.flightNumberDeparture}</label>
+                <input class={field} id="tr-rflight" name="returnFlightNumber" maxlength="10" placeholder={x.flightPlaceholder} autocapitalize="characters" aria-describedby="err-returnFlightNumber" />
+                <Fragment set:html={err('returnFlightNumber')} />
+              </div>
+              <div>
+                <label class="label" for="tr-rdate">{x.departureDate}</label>
+                <input class={field} id="tr-rdate" name="returnDate" type="date" min={today} aria-describedby="err-returnDate" />
+                <Fragment set:html={err('returnDate')} />
+              </div>
+              <div>
+                <label class="label" for="tr-rtime">{x.departureTime}</label>
+                <input class={field} id="tr-rtime" name="returnTime" type="time" aria-describedby="err-returnTime" />
+                <Fragment set:html={err('returnTime')} />
+              </div>
+            </div>
+            <label class="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" name="returnInternational" checked class="h-4 w-4 accent-sea-600" /> {x.international}</label>
+            <p class="mt-3 text-sm text-sea-700" data-return-note></p>
+            <p class="mt-1 text-sm font-semibold text-ink" data-stay-nights></p>
+          </div>
+        </fieldset>
+
+        <!-- Etapa 2 -->
+        <fieldset data-step="2" class="space-y-6">
+          <legend class="text-2xl font-semibold">{x.steps[1]}</legend>
+          <div class="flex gap-4 rounded-2xl bg-sea-50 p-5">
+            <span class="text-3xl" aria-hidden="true">⚡</span>
+            <div>
+              <p class="font-semibold">{x.vehicleTitle}</p>
+              <p class="mt-1 text-sm text-ink-soft">{x.vehicleText}</p>
+            </div>
+          </div>
+          <div class="grid gap-5 sm:grid-cols-3">
+            <div>
+              <label class="label" for="tr-pax">{x.passengers}</label>
+              <input class={field} id="tr-pax" name="passengers" type="number" min="1" max={v.maxPassengers} value="2" inputmode="numeric" aria-describedby="err-passengers" />
+              <Fragment set:html={err('passengers')} />
+            </div>
+            <div>
+              <label class="label" for="tr-bags">{x.largeBags}</label>
+              <input class={field} id="tr-bags" name="largeBags" type="number" min="0" max={v.maxLargeBags} value="2" inputmode="numeric" aria-describedby="err-largeBags" />
+              <Fragment set:html={err('largeBags')} />
+            </div>
+            <div>
+              <label class="label" for="tr-seats">{x.childSeats}</label>
+              <input class={field} id="tr-seats" name="childSeats" type="number" min="0" max={v.maxChildSeats} value="0" inputmode="numeric" aria-describedby="err-childSeats" />
+              <Fragment set:html={err('childSeats')} />
+            </div>
+          </div>
+          <p class="-mt-2 text-sm text-ink-soft">{x.capacity.replace('{p}', String(v.maxPassengers)).replace('{b}', String(v.maxLargeBags))}</p>
+
+          <div>
+            <p class="label">{x.driver}</p>
+            <div class="flex flex-wrap gap-2">
+              {[['any', x.driverAny], ['female', x.driverFemale], ['male', x.driverMale]].map(([val, label], i) => (
+                <label class="cursor-pointer rounded-full border border-ink/15 bg-white px-4 py-2 text-sm font-semibold has-[:checked]:border-sea-600 has-[:checked]:bg-sea-600 has-[:checked]:text-white">
+                  <input type="radio" name="driverPreference" value={val} checked={i === 0} class="sr-only" />{label}
+                </label>
+              ))}
+            </div>
+            <p class="mt-2 text-sm text-ink-soft">{x.driverNote}</p>
+          </div>
+        </fieldset>
+
+        <!-- Etapa 3 -->
+        <fieldset data-step="3" class="space-y-6">
+          <legend class="text-2xl font-semibold">{x.reviewTitle}</legend>
+          <dl class="grid gap-x-6 gap-y-3 rounded-2xl bg-sand-100 p-5 text-sm sm:grid-cols-2" data-review></dl>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label class="label" for="tr-name">{x.name}</label>
+              <input class={field} id="tr-name" name="name" required maxlength="120" autocomplete="name" aria-describedby="err-name" />
+              <Fragment set:html={err('name')} />
+            </div>
+            <div>
+              <label class="label" for="tr-wa">{x.whatsapp}</label>
+              <input class={field} id="tr-wa" name="whatsapp" type="tel" required maxlength="30" autocomplete="tel" placeholder={x.whatsappPlaceholder} aria-describedby="err-whatsapp" />
+              <Fragment set:html={err('whatsapp')} />
+            </div>
+            <div>
+              <label class="label" for="tr-email">{x.email}</label>
+              <input class={field} id="tr-email" name="email" type="email" required maxlength="160" autocomplete="email" aria-describedby="err-email" />
+              <Fragment set:html={err('email')} />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="label" for="tr-notes">{x.notes}</label>
+              <textarea class={field} id="tr-notes" name="notes" rows="2" maxlength="1000" placeholder={x.notesPlaceholder}></textarea>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-ink/10 p-5 text-sm">
+            <p class="font-semibold">{x.policies}</p>
+            <ul class="mt-2 space-y-1.5 text-ink-soft">
+              <li>⏱️ {x.policyWait}</li>
+              <li data-cancel-policy>↩️ {x.policyCancel.replace('{deadline}', '24 h')}</li>
+              <li>💳 {x.policyPayment}</li>
+            </ul>
+          </div>
+
+          <label class="flex items-start gap-3 rounded-2xl bg-sea-50 p-5 text-sm">
+            <input type="checkbox" name="conciergeOptIn" class="mt-0.5 h-4 w-4 accent-sea-600" />
+            <span><span class="font-medium text-ink">{x.concierge}</span><span class="mt-1 block text-ink-soft">{x.conciergeNote} <a href={pagePath(lang, 'privacy')} class="underline">{t('nav.privacy')}</a></span></span>
+          </label>
+        </fieldset>
+
+        <p role="alert" class="mt-6 hidden rounded-xl bg-alert/10 p-3 text-sm font-medium text-alert" data-form-error></p>
+
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-ink/8 pt-6" data-nav>
+          <button type="button" class="btn-ghost invisible" data-prev>{x.back}</button>
+          <button type="button" class="btn-primary hidden" data-next>{x.next}</button>
+          <button type="submit" class="btn-primary" data-submit data-sending={x.sending}>{x.submit}</button>
         </div>
-        <div class="mt-10 rounded-3xl bg-sand-100 p-6">
-          <p class="eyebrow text-coral-600">{tt('concierge.badge')}</p>
-          <h2 class="mt-2 text-2xl font-semibold">{tt('concierge.title')}</h2>
-          <p class="mt-2 text-sm leading-relaxed text-ink-soft">{tt('concierge.lead')}</p>
-          <a href={pagePath(lang, 'concierge')} class="mt-4 inline-block font-semibold text-sea-700 hover:underline">{tt('done.conciergeCta')} →</a>
+      </form>
+
+      <!-- Resumo de preço -->
+      <aside class="lg:sticky lg:top-24 lg:self-start">
+        <div class="card overflow-hidden">
+          <div class="premium-surface p-5">
+            <p class="text-sm font-semibold text-gold">{x.priceTitle}</p>
+            <p class="mt-1 font-display text-3xl font-semibold" data-total>{new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(fromPrice)}</p>
+            <p class="text-sm text-sea-100/80" data-approx></p>
+          </div>
+          <ul class="space-y-2 p-5 text-sm" data-legs></ul>
+          <p class="border-t border-ink/8 bg-sand-50 p-5 text-xs leading-relaxed text-ink-soft">{x.includes}</p>
         </div>
+      </aside>
+    </div>
+
+    <!-- Etapa 4: confirmação -->
+    <div data-step="4" hidden class="mx-auto max-w-2xl" tabindex="-1">
+      <div class="card p-6 text-center sm:p-10">
+        <p class="text-5xl" aria-hidden="true">✅</p>
+        <h2 class="mt-4 text-3xl font-semibold">{x.confirmedTitle}</h2>
+        <p class="mt-3 text-ink-soft" data-confirm-lead></p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <a class="btn-whatsapp hidden" data-confirm-wa target="_blank" rel="noopener">{x.whatsappCta}</a>
+        </div>
+      </div>
+      <div class="mt-6 grid gap-6 sm:grid-cols-2">
+        <div class="card p-6">
+          <h3 class="text-lg font-semibold">{x.nextStepsTitle}</h3>
+          <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm text-ink-soft">{x.nextSteps.map((s) => <li>{s}</li>)}</ol>
+        </div>
+        <div class="card p-6" data-meeting>
+          <h3 class="text-lg font-semibold">{x.meetingTitle}</h3>
+          <p class="mt-3 text-sm text-ink-soft">{x.meeting}</p>
+        </div>
+      </div>
+      <div class="premium-surface mt-6 rounded-2xl p-6 sm:p-8">
+        <h3 class="text-2xl font-semibold">{x.conciergeTeaserTitle}</h3>
+        <p class="mt-2 text-sea-100/85">{x.conciergeTeaser}</p>
+        <a class="btn-primary mt-5" href={pagePath(lang, 'concierge')} data-confirm-concierge>{x.conciergeCta}</a>
       </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  :global(.js-transfer [data-step]:not(.is-active)) { display: none; }
+</style>
+
+<script>
+  import { inputFromForm, validate, quote, stayNights, pickupFor, formatCOP, type BookingInput } from '../lib/transfer';
+  import { transferConfig as cfg } from '../data/transfer';
+
+  const root = document.querySelector<HTMLElement>('[data-transfer-root]');
+  const form = root?.querySelector<HTMLFormElement>('[data-transfer-form]');
+  if (root && form) {
+    const data = JSON.parse(root.dataset.config!);
+    const ui = data.ui as Record<string, string & string[]>;
+    const fmt = (v: number) => formatCOP(v, data.locale);
+    const fmtDateTime = (iso: string) =>
+      new Intl.DateTimeFormat(data.locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Bogota' }).format(new Date(iso));
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+    const stepFields: Record<number, (keyof BookingInput)[]> = {
+      1: ['zone', 'address', 'flightNumber', 'flightDate', 'flightTime', 'returnFlightNumber', 'returnDate', 'returnTime'],
+      2: ['passengers', 'largeBags', 'childSeats'],
+      3: ['name', 'whatsapp', 'email'],
+    };
+    let current = 1;
+    document.documentElement.classList.add('js-transfer');
+
+    const read = () => inputFromForm(new FormData(form));
+
+    function showErrors(errors: Record<string, string>, only?: (keyof BookingInput)[]) {
+      root!.querySelectorAll<HTMLElement>('[data-error-for]').forEach((el) => {
+        const name = el.dataset.errorFor as keyof BookingInput;
+        if (only && !only.includes(name)) return;
+        const code = errors[name];
+        el.textContent = code ? data.errors[code] : '';
+        el.classList.toggle('hidden', !code);
+        const input = form!.querySelector<HTMLElement>(`[name="${name}"]`);
+        input?.setAttribute('aria-invalid', code ? 'true' : 'false');
+        input?.classList.toggle('border-alert', !!code);
+      });
+    }
+
+    function refresh() {
+      const input = read();
+      const arrival = input.direction === 'airport_to_city';
+      root!.querySelectorAll<HTMLElement>('[data-label-arrival]').forEach((l) => (l.textContent = arrival ? l.dataset.labelArrival! : l.dataset.labelDeparture!));
+      const ret = $('[data-return-block]');
+      ret.hidden = input.tripType !== 'return';
+      const rt = $('[data-return-title]');
+      rt.textContent = arrival ? rt.dataset.titleDeparture! : rt.dataset.titleArrival!;
+      // rótulos da volta: o trecho de volta tem direção oposta
+      const rLabels = ret.querySelectorAll('label.label');
+      rLabels[0].textContent = arrival ? ui.flightNumberDeparture : ui.flightNumberArrival;
+      rLabels[1].textContent = arrival ? ui.departureDate : ui.landingDate;
+      rLabels[2].textContent = arrival ? ui.departureTime : ui.landingTime;
+
+      const note = $('[data-pickup-note]');
+      if (arrival) note.textContent = ui.pickupArrival;
+      else if (input.flightDate && input.flightTime) {
+        const p = pickupFor('city_to_airport', input.flightDate, input.flightTime, input.international);
+        const h = input.international ? cfg.pickupLeadHours.international : cfg.pickupLeadHours.domestic;
+        note.textContent = ui.pickupDeparture.replace('{time}', p.slice(11, 16)).replace('{h}', String(h));
+      } else note.textContent = '';
+
+      const rNote = $('[data-return-note]');
+      if (input.tripType === 'return' && input.returnDate && input.returnTime) {
+        if (arrival) {
+          const p = pickupFor('city_to_airport', input.returnDate, input.returnTime, input.returnInternational ?? true);
+          const h = input.returnInternational ? cfg.pickupLeadHours.international : cfg.pickupLeadHours.domestic;
+          rNote.textContent = ui.pickupDeparture.replace('{time}', p.slice(11, 16)).replace('{h}', String(h));
+        } else rNote.textContent = ui.pickupArrival;
+      } else rNote.textContent = '';
+      const nights = stayNights(input);
+      $('[data-stay-nights]').textContent = nights > 0 ? ui.stayNights.replace('{n}', String(nights)) : '';
+
+      // preço
+      const ready = input.flightDate && input.flightTime;
+      const q = quote({ ...input, flightDate: input.flightDate || new Date().toISOString().slice(0, 10), flightTime: input.flightTime || '12:00' });
+      const legs = q.legs.filter((_, i) => i === 0 || (input.returnDate && input.returnTime));
+      const total = legs.reduce((s, l) => s + l.fare, 0);
+      $('[data-total]').textContent = fmt(total);
+      $('[data-approx]').textContent = ui.priceApprox.replace('{brl}', String(Math.round(total * cfg.fx.BRL))).replace('{usd}', String(Math.round(total * cfg.fx.USD)));
+      $('[data-legs]').innerHTML = legs
+        .map((l, i) => {
+          const h = Number(l.pickupAt.slice(11, 13));
+          const night = ready && (h >= cfg.nightStartHour || h < cfg.nightEndHour);
+          return `<li class="flex justify-between gap-3"><span>${i === 0 ? ui.legOut : ui.legBack}${night ? `<span class="block text-xs text-ink-soft">${ui.night}</span>` : ''}</span><span class="font-semibold">${fmt(l.fare)}</span></li>`;
+        })
+        .join('');
+    }
+
+    function review() {
+      const input = read();
+      const q = quote(input);
+      const zoneSel = form!.querySelector<HTMLSelectElement>('[name="zone"]')!;
+      const rows: [string, string][] = [
+        [ui.zone, `${zoneSel.selectedOptions[0]?.textContent ?? ''} — ${input.address}`],
+        ...q.legs.map((l, i): [string, string] => [
+          i === 0 ? ui.legOut : ui.legBack,
+          `${l.direction === 'airport_to_city' ? 'MDE → Medellín' : 'Medellín → MDE'} · ${l.flightNumber} · ${fmtDateTime(l.pickupAt)}`,
+        ]),
+        [ui.passengers, `${input.passengers} · ${ui.largeBags}: ${input.largeBags}${input.childSeats ? ` · ${ui.childSeats}: ${input.childSeats}` : ''}`],
+        [ui.driver, input.driverPreference === 'female' ? ui.driverFemale : input.driverPreference === 'male' ? ui.driverMale : ui.driverAny],
+        [ui.priceTitle, fmt(q.quotedTotal)],
+      ];
+      $('[data-review]').innerHTML = rows
+        .map(([k, v]) => `<div><dt class="text-ink-soft">${k}</dt><dd class="font-medium text-ink">${v.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]!)}</dd></div>`)
+        .join('');
+      const deadline = Date.parse(q.legs[0].pickupAt) - cfg.cancelFreeHours * 3600_000;
+      $('[data-cancel-policy]').textContent = `↩️ ${ui.policyCancel.replace('{deadline}', fmtDateTime(new Date(deadline).toISOString()))}`;
+    }
+
+    function go(step: number, scroll = true) {
+      current = step;
+      steps.forEach((s) => {
+        s.classList.toggle('is-active', Number(s.dataset.step) === step);
+        if (s.dataset.step === '4') s.hidden = step !== 4;
+      });
+      root!.querySelectorAll<HTMLElement>('[data-stepper-item]').forEach((li) => {
+        const n = Number(li.dataset.stepperItem);
+        li.querySelector('[data-bar]')!.className = `h-1.5 rounded-full transition-colors ${n <= step ? 'bg-sea-600' : 'bg-ink/10'}`;
+        li.querySelector('span:last-child')!.className = n === step ? 'text-ink' : 'text-ink-soft';
+      });
+      $('[data-prev]').classList.toggle('invisible', step === 1);
+      $('[data-next]').classList.toggle('hidden', step >= 3);
+      $('[data-submit]').classList.toggle('hidden', step !== 3);
+      $('[data-form-error]').classList.add('hidden');
+      $('[data-step-announcer]').textContent = `${ui.stepOf.replace('{n}', String(step)).replace('{total}', '4')}: ${ui.steps[step - 1]}`;
+      if (step === 3) review();
+      if (scroll) root!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function checkStep(step: number) {
+      const errors = validate(read()) as Record<string, string>;
+      const fields = stepFields[step];
+      showErrors(errors, fields);
+      const bad = fields.find((f) => errors[f]);
+      if (bad) {
+        form!.querySelector<HTMLElement>(`[name="${bad}"]`)?.focus();
+        return false;
+      }
+      return true;
+    }
+
+    form.addEventListener('input', refresh);
+    form.addEventListener('change', refresh);
+    $('[data-next]').addEventListener('click', () => { if (checkStep(current)) go(current + 1); });
+    $('[data-prev]').addEventListener('click', () => go(Math.max(1, current - 1)));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errors = validate(read()) as Record<string, string>;
+      if (Object.keys(errors).length) {
+        showErrors(errors);
+        const firstBad = ([1, 2, 3] as const).find((s) => stepFields[s].some((f) => errors[f]));
+        if (firstBad && firstBad !== current) go(firstBad);
+        const el = $('[data-form-error]');
+        el.textContent = ui.fixFields;
+        el.classList.remove('hidden');
+        return;
+      }
+      const btn = $<HTMLButtonElement>('[data-submit]');
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = btn.dataset.sending ?? '…';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        const body = await res.json();
+        if (!res.ok || !body.ok) {
+          if (body.fields) showErrors(body.fields);
+          throw new Error(body.error ?? res.status);
+        }
+        const b = body.booking;
+        try { sessionStorage.setItem('gt-last-booking', JSON.stringify(b)); } catch { /* modo privado */ }
+        $('[data-confirm-lead]').textContent = ui.confirmedLead.replace('{id}', b.id);
+        if (data.waNumber) {
+          const wa = $<HTMLAnchorElement>('[data-confirm-wa]');
+          wa.href = `https://wa.me/${data.waNumber}?text=${encodeURIComponent(ui.whatsappMessage.replace('{id}', b.id))}`;
+          wa.classList.remove('hidden');
+        }
+        $('[data-meeting]').hidden = !b.legs.some((l: { direction: string }) => l.direction === 'airport_to_city');
+        const c = $<HTMLAnchorElement>('[data-confirm-concierge]');
+        c.href = `${data.conciergePath}?hosp=${b.accommodationType}&noites=${b.stayNights}`;
+        go(4);
+        form.hidden = true;
+        root!.querySelector('aside')!.hidden = true;
+        $('[data-nav]').hidden = true;
+        steps.find((s) => s.dataset.step === '4')!.focus();
+      } catch {
+        const el = $('[data-form-error]');
+        el.textContent = ui.errorSend;
+        el.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    });
+
+    // preenchimento vindo da cotação rápida (?direction=&zone=&date=)
+    const qs = new URLSearchParams(location.search);
+    const setVal = (name: string, val: string | null) => {
+      if (!val) return;
+      const els = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>(`[name="${name}"]`);
+      els.forEach((el) => {
+        if (el instanceof HTMLInputElement && el.type === 'radio') el.checked = el.value === val;
+        else if ([...(el instanceof HTMLSelectElement ? el.options : [])].some((o) => o.value === val) || el instanceof HTMLInputElement) el.value = val;
+      });
+    };
+    setVal('direction', qs.get('direction'));
+    setVal('zone', qs.get('zone'));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(qs.get('date') ?? '')) setVal('flightDate', qs.get('date'));
+
+    refresh();
+    go(1, false);
+  }
+</script>

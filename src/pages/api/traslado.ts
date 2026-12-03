@@ -1,100 +1,59 @@
 /**
- * Pré-reserva do traslado MDE <-> Medellín (Beta v1).
- * Recebe JSON do fluxo em /traslado-aeroporto-medellin/, revalida tudo, recalcula preço e noites
- * e encaminha o BookingRecord (status pending_fleet_check, unpaid) para o webhook/e-mail.
- * Nenhuma cobrança acontece aqui: o pagamento só é enviado depois da confirmação da frota.
+ * Pré-reserva de traslado (Vercel Function).
+ * Recalcula o preço no servidor, valida, cria o BookingRecord com status
+ * pending_fleet_check / unpaid e encaminha para a operação. Nenhuma cobrança
+ * acontece aqui: o pagamento só é pedido depois da confirmação da frota.
  */
 import type { APIRoute } from 'astro';
-import { forwardLead } from '../../lib/forward';
-import {
-  transferConfig, validateBooking, stayNights, quote, newBookingId,
-  type BookingInput, type BookingRecord, type AccommodationType, type Direction, type DriverPreference, type TripType,
-} from '../../data/transfer';
-import type { Lang } from '../../i18n/ui';
+import { inputFromForm, validate, buildRecord } from '../../lib/transfer';
+import { notify } from '../../lib/notify';
+import { signBooking } from '../../lib/ops/token';
 
 export const prerender = false;
 
+const backTo = (request: Request, ok: boolean) => {
+  const to = new URL(request.headers.get('referer') ?? '/', request.url);
+  to.searchParams.set('enviado', ok ? '1' : '0');
+  return Response.redirect(to.href, 303);
+};
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
-const str = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
-const oneOf = <T extends string>(v: unknown, list: readonly T[], fallback: T): T => (list.includes(v as T) ? (v as T) : fallback);
+
+const confirmUrl = (request: Request, record: Parameters<typeof signBooking>[0]) => {
+  const t = signBooking(record);
+  return t ? new URL(`/operacao/confirmar/?t=${t}`, request.url).href : 'configure BOOKING_SECRET para gerar o link de confirmação';
+};
 
 export const POST: APIRoute = async ({ request }) => {
-  let body: Record<string, unknown>;
+  const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
+  let form: FormData;
   try {
-    body = await request.json();
+    form = await request.formData();
   } catch {
-    return json({ ok: false, errors: ['invalid'] }, 400);
+    return json({ ok: false, error: 'bad_request' }, 400);
   }
-  // honeypot
-  if (str(body.website, 200)) return json({ ok: true, id: newBookingId() });
+  if (String(form.get('website') ?? '').trim()) return json({ ok: true, id: 'GT-000000-HONEY' }); // honeypot
 
-  const tripType = oneOf<TripType>(body.tripType, ['one_way', 'return'], 'one_way');
-  const acc = oneOf<AccommodationType | ''>(body.accommodationType, ['hotel', 'airbnb', 'outro', ''], '');
-  const input: BookingInput = {
-    direction: oneOf<Direction>(body.direction, ['airport_to_city', 'city_to_airport'], 'airport_to_city'),
-    destination: str(body.destination, 200),
-    accommodationType: acc || undefined,
-    arrivalDate: str(body.arrivalDate, 10),
-    arrivalTime: str(body.arrivalTime, 5),
-    flightNumber: str(body.flightNumber, 12).toUpperCase(),
-    passengers: Number(body.passengers),
-    tripType,
-    returnDate: tripType === 'return' ? str(body.returnDate, 10) : undefined,
-    returnTime: tripType === 'return' ? str(body.returnTime, 5) : undefined,
-    driverPreference: oneOf<DriverPreference>(body.driverPreference, ['male', 'female', 'any'], 'any'),
-    language: oneOf<Lang>(body.language, ['pt', 'es', 'en'], 'pt'),
-    conciergeOptIn: body.conciergeOptIn === true,
-    whatsapp: str(body.whatsapp, 30),
-    name: str(body.name, 120),
-    email: str(body.email, 160),
-    privacyConsent: body.privacyConsent === true,
-  };
-
-  const errors = validateBooking(input, 3);
-  if (errors.length) return json({ ok: false, errors }, 422);
-
-  const now = new Date().toISOString();
-  const q = quote(input.tripType);
-  const record: BookingRecord = {
-    id: newBookingId(),
-    direction: input.direction,
-    airportCode: transferConfig.airportCode,
-    destination: input.destination,
-    accommodationType: input.accommodationType,
-    timezone: transferConfig.timezone,
-    arrivalDate: input.arrivalDate,
-    arrivalTime: input.arrivalTime,
-    flightNumber: input.flightNumber,
-    passengers: input.passengers,
-    tripType: input.tripType,
-    returnDate: input.returnDate,
-    returnTime: input.returnTime,
-    stayNights: stayNights(input).nights,
-    driverPreference: input.driverPreference,
-    language: input.language,
-    currency: transferConfig.currency,
-    quotedTotal: q?.total ?? null,
-    quote: q,
-    bookingStatus: 'pending_fleet_check',
-    paymentStatus: 'unpaid',
-    conciergeOptIn: input.conciergeOptIn,
-    ...(input.conciergeOptIn ? { conciergeOptInAt: now, conciergeOptInScope: 'whatsapp:concierge_menu+reminder' } : {}),
-    whatsapp: input.whatsapp,
-    name: input.name,
-    email: input.email,
-    privacyConsentAt: now,
-    createdAt: now,
-    source: str(body.source, 200) || undefined,
-  };
-
-  try {
-    const when = `${record.arrivalDate} ${record.arrivalTime}`;
-    await forwardLead({ tipo: 'traslado', ...record }, { subject: `Traslado MDE ${record.id} — ${when} — ${record.name}`, replyTo: record.email });
-    return json({ ok: true, id: record.id, stayNights: record.stayNights, accommodationType: record.accommodationType ?? null });
-  } catch (err) {
-    console.error('[traslado] falha ao encaminhar', err);
-    return json({ ok: false, errors: ['submit'] }, 502);
+  const input = inputFromForm(form);
+  const errors = validate(input);
+  if (Object.keys(errors).length) {
+    if (!wantsJson) return backTo(request, false);
+    return json({ ok: false, error: 'invalid', fields: errors }, 422);
   }
+
+  const record = buildRecord(input);
+  const legs = record.legs.map((l) => `${l.direction === 'airport_to_city' ? 'MDE→cidade' : 'cidade→MDE'} ${l.flightNumber} ${l.pickupAt.slice(0, 16).replace('T', ' ')}`).join(' | ');
+  const ok = await notify({
+    subject: `Traslado ${record.id} — ${record.customer.name} — ${legs}`,
+    // link assinado só para a operação: confirma o motorista e grava na agenda
+    payload: { tipo: 'traslado', confirmarUrl: confirmUrl(request, record), ...record },
+    replyTo: record.customer.email,
+  });
+  if (!ok) {
+    if (!wantsJson) return backTo(request, false);
+    return json({ ok: false, error: 'delivery_failed' }, 502);
+  }
+  if (!wantsJson) return backTo(request, true);
+  return json({ ok: true, booking: record });
 };
 
 export const ALL: APIRoute = () => new Response(null, { status: 405, headers: { allow: 'POST' } });

@@ -4,6 +4,11 @@ import HubHero from '../components/HubHero.astro';
 import PostGrid from '../components/PostGrid.astro';
 import AffiliateBox from '../components/AffiliateBox.astro';
 import GuideCta from '../components/GuideCta.astro';
+import PremiumServices from '../components/PremiumServices.astro';
+import RegionNow from '../components/RegionNow.astro';
+import SurvivalGuide from '../components/SurvivalGuide.astro';
+import PartnerTools from '../components/PartnerTools.astro';
+import { regionGuides } from '../data/regionGuide';
 import { getCollection, render } from 'astro:content';
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
@@ -41,13 +46,13 @@ const schema = [
         {cities.map((c) => <li><a href={cityPath(lang, c.id)} class="inline-block rounded-full bg-white/15 px-4 py-2 text-sm font-semibold backdrop-blur hover:bg-white/25">{c.name}</a></li>)}
       </ul>
     )}
-    {region === 'medellin' && (
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a href={pagePath(lang, 'guide')} class="btn-primary">{t('guide.inlineCta')}</a>
-        <a href={pagePath(lang, 'transfer')} class="btn border border-white/40 text-white hover:bg-white/10">{t('nav.transfer')}</a>
-      </div>
-    )}
+    {region === 'medellin' && <div class="mt-8"><a href={pagePath(lang, 'guide')} class="btn-primary">{t('guide.inlineCta')}</a></div>}
   </HubHero>
+
+  {regionGuides[region] && <RegionNow lang={lang} region={region} />}
+  {region === 'medellin' && <PremiumServices lang={lang} />}
+  {regionGuides[region] && <SurvivalGuide lang={lang} region={region} />}
+  <PartnerTools lang={lang} region={region} />
 
   {Pillar && (
     <section class="container-site py-14">

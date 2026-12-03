@@ -1,0 +1,24 @@
+---
+/** Ferramentas parceiras embutidas (guia de hostels, mapa "Onde encontrar"). */
+import type { Lang } from '../i18n/ui';
+import { toolsFor } from '../data/partners';
+import type { RegionId } from '../data/regions';
+
+interface Props { lang: Lang; region: RegionId }
+const { lang, region } = Astro.props;
+const tools = toolsFor(region);
+---
+{tools.map((t) => (
+  <section id={t.id === 'oportunidades' ? 'onde-encontrar' : 'onde-ficar'} class="container-site scroll-mt-28 py-14" aria-labelledby={`tool-${t.id}`}>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 id={`tool-${t.id}`} class="text-3xl font-semibold">{t.title[lang]}</h2>
+        <p class="mt-2 text-ink-soft">{t.lead[lang]}</p>
+      </div>
+      <a href={t.url} target="_blank" rel="noopener" class="btn-sea">{t.open[lang]}</a>
+    </div>
+    <div class="card mt-6 overflow-hidden">
+      <iframe src={t.url} title={t.title[lang]} loading="lazy" class="block w-full border-0" style={`height:${t.height}px`} referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+  </section>
+))}

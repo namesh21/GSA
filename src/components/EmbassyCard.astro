@@ -1,0 +1,36 @@
+---
+/** Telefones das embaixadas mais procuradas, com fonte oficial e data da conferência. */
+import type { Lang } from '../i18n/ui';
+import { cityUi } from '../i18n/city';
+import { embassiesFor, euDirectory } from '../data/embassies';
+import type { RegionId } from '../data/regions';
+
+interface Props { lang: Lang; region: RegionId }
+const { lang, region } = Astro.props;
+const m = cityUi[lang];
+const list = embassiesFor(region);
+const tel = (n: string) => `tel:${n.replace(/[^\d+]/g, '')}`;
+---
+<div id="embaixadas" class="card scroll-mt-28 p-6">
+  <h3 class="font-display text-lg font-semibold">{m.embassiesTitle}</h3>
+  <p class="mt-1 text-sm text-ink-soft">{m.embassiesLead}</p>
+  <ul class="mt-4 divide-y divide-ink/10">
+    {list.map((e) => (
+      <li class="py-3">
+        <p class="flex items-baseline justify-between gap-3">
+          <span class="font-semibold"><span aria-hidden="true">{e.flag}</span> {e.country[lang]}</span>
+          <a href={e.source} target="_blank" rel="noopener" class="shrink-0 text-xs text-ink-soft underline">{m.embassiesSource}</a>
+        </p>
+        <p class="text-xs text-ink-soft">{e.office[lang]}</p>
+        <p class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {e.phone && <a href={tel(e.phone)} class="font-semibold text-sea-700 hover:underline">{e.phone}</a>}
+          {e.emergency && e.emergency.number !== e.phone && <a href={tel(e.emergency.number)} class="font-semibold text-alert hover:underline">{m.embassiesEmergency}: {e.emergency.number}</a>}
+        </p>
+        {e.emergency && <p class="text-xs text-ink-soft">{e.emergency.note[lang]}</p>}
+      </li>
+    ))}
+  </ul>
+  <p class="mt-3 text-sm"><a href={euDirectory} target="_blank" rel="noopener" class="font-semibold text-sea-700 underline">🇪🇺 {m.embassiesEu}</a></p>
+  <p class="mt-1 text-xs text-ink-soft">{m.embassiesNote}</p>
+  <p class="mt-3 text-xs text-ink-soft">{m.embassiesChecked} {list[0]?.checked.split('-').reverse().join('/')}.</p>
+</div>

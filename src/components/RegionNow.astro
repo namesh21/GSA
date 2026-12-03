@@ -1,0 +1,51 @@
+---
+/** Painel "<lugar> agora": tempo, avisos para o viajante e área de ajuda. */
+import { getCollection } from 'astro:content';
+import type { Lang } from '../i18n/ui';
+import { cityUi, fill } from '../i18n/city';
+import { regionGuides } from '../data/regionGuide';
+import type { RegionId } from '../data/regions';
+import CityWeather from './CityWeather.astro';
+import HelpPanel from './HelpPanel.astro';
+
+interface Props { lang: Lang; region: RegionId }
+const { lang, region } = Astro.props;
+const m = cityUi[lang];
+const place = regionGuides[region]?.place ?? '';
+const today = new Date(new Date().toISOString().slice(0, 10));
+const order = { alerta: 0, evento: 1, dica: 2 } as const;
+const avisos = (await getCollection('avisos', (a) => a.data.lang === lang && a.data.region === region && (!a.data.until || a.data.until >= today)))
+  .sort((a, b) => order[a.data.kind] - order[b.data.kind] || +b.data.date - +a.data.date);
+const fmt = (d: Date) => d.toLocaleDateString(({ pt: 'pt-BR', es: 'es-CO', en: 'en-US' } as const)[lang], { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const kindClass = { alerta: 'bg-alert text-white', evento: 'bg-sea-600 text-white', dica: 'bg-sol text-ink' } as const;
+---
+<section class="container-site py-14" aria-labelledby="now-title">
+  <h2 id="now-title" class="text-3xl font-semibold">{fill(m.nowTitle, place)}</h2>
+  <p class="mt-2 text-ink-soft">{m.nowLead}</p>
+  <div class="mt-8"><HelpPanel lang={lang} region={region} /></div>
+  <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_2fr]">
+    <CityWeather lang={lang} region={region} />
+    <div class="card p-6">
+      <h3 class="font-display text-lg font-semibold">{m.newsTitle}</h3>
+      {avisos.length ? (
+        <ul class="mt-4 divide-y divide-ink/10">
+          {avisos.map((a) => (
+            <li class="py-4 first:pt-0 last:pb-0" data-until={a.data.until?.toISOString().slice(0, 10)}>
+              <p class="flex flex-wrap items-center gap-2 text-xs">
+                <span class:list={['rounded-full px-2 py-0.5 font-semibold', kindClass[a.data.kind]]}>{m.kinds[a.data.kind]}</span>
+                {a.data.until && <span class="text-ink-soft">{m.until} {fmt(a.data.until)}</span>}
+              </p>
+              <p class="mt-2 font-semibold">{a.data.link ? <a href={a.data.link} class="hover:underline">{a.data.title}</a> : a.data.title}</p>
+              <p class="mt-1 text-sm text-ink-soft">{a.body}</p>
+            </li>
+          ))}
+        </ul>
+      ) : <p class="mt-4 text-sm text-ink-soft">{m.newsEmpty}</p>}
+    </div>
+  </div>
+</section>
+<script>
+  // esconde avisos vencidos mesmo sem novo deploy
+  const today = new Date().toISOString().slice(0, 10);
+  document.querySelectorAll<HTMLElement>('[data-until]').forEach((li) => { if (li.dataset.until && li.dataset.until < today) li.remove(); });
+</script>

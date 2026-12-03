@@ -4,6 +4,7 @@ A sua privacidade é importante para nós. Esta política explica quais dados o 
 
 - **Formulários de contato e de reserva**: nome, e-mail, WhatsApp (opcional), data e número de pessoas do passeio e a mensagem que você escrever. Usamos esses dados apenas para responder ao seu pedido.
 - **Traslado do aeroporto**: trajeto, endereço, tipo de hospedagem, datas, número do voo, passageiros e preferência de motorista, usados para organizar o serviço. Se você marcar a opção do concierge, registramos a data, a hora e a finalidade desse consentimento antes de enviar qualquer mensagem.
+- **Assistente 24h**: as mensagens que você escreve no chat são processadas pela Anthropic (fornecedora da IA) para gerar a resposta. Se você deixar nome e WhatsApp, a conversa vai para a nossa equipe para dar seguimento ao pedido. Não envie senhas nem dados de cartão.
 - **WhatsApp**: se você falar conosco pelo WhatsApp, a conversa fica sujeita também à política de privacidade do WhatsApp/Meta.
 - **Dados de navegação**: a hospedagem do site (Vercel) registra dados técnicos, como endereço IP e navegador, para segurança e estatísticas agregadas.
 - **Google Analytics**: medimos visitas e páginas mais lidas com o Google Analytics, que usa cookies e identificadores do navegador. Os relatórios que vemos são agregados e não identificam você.

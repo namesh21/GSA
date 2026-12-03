@@ -1,0 +1,228 @@
+---
+/**
+ * Botão "Ajuda 24h" em todas as páginas: 123 sempre no topo, assistente 24h
+ * (chat que resolve ou abre chamado para a equipe), WhatsApp e serviços.
+ * Qualquer elemento com [data-open-assistant] abre direto o chat.
+ */
+import type { Lang } from '../i18n/ui';
+import { cityUi } from '../i18n/city';
+import { supportUi } from '../i18n/support';
+import { pagePath } from '../data/routes';
+import { regions, cities } from '../data/regions';
+import { whatsappUrl } from '../lib/whatsapp';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const m = cityUi[lang];
+const s = supportUi[lang];
+const segs = Astro.url.pathname.split('/').filter(Boolean);
+const region = segs.find((x) => regions.some((r) => r.id === x) || cities.some((c) => c.id === x)) ?? '';
+const wa = whatsappUrl({ pt: 'Olá! Preciso de ajuda.', es: '¡Hola! Necesito ayuda.', en: 'Hi! I need help.' }[lang]);
+const i18n = {
+  intro: s.chatIntro, typing: s.chatTyping, ticket: s.chatTicket, error: s.chatError, offline: s.chatOffline,
+  emergency: s.chatEmergency, phoneInvalid: s.phoneInvalid, contactLine: { pt: 'Meu contato', es: 'Mi contacto', en: 'My contact' }[lang],
+};
+---
+<div class="fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6" data-help-dock data-lang={lang} data-region={region} data-wa={wa ?? ''} data-i18n={JSON.stringify(i18n)}>
+  <section class="absolute bottom-16 right-0 hidden max-h-[calc(100dvh-6rem)] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-ink/10 data-[open]:flex" data-panel aria-label={s.chatTitle} role="dialog">
+    <header class="flex shrink-0 items-center justify-between gap-2 bg-ink px-4 py-3 text-white">
+      <button type="button" class="hidden text-sm text-white/80 hover:text-white" data-back aria-label={({ pt: 'Voltar', es: 'Volver', en: 'Back' })[lang]}>←</button>
+      <p class="font-display font-semibold" data-title>{s.chatTitle}</p>
+      <a href="tel:123" class="ml-auto rounded-full bg-alert px-3 py-1 text-sm font-semibold" data-event="dock_123">🚨 123</a>
+      <button type="button" class="grid size-8 place-items-center rounded-full text-lg hover:bg-white/10" data-close aria-label={s.chatClose}>×</button>
+    </header>
+
+    <!-- menu -->
+    <div class="overflow-y-auto" data-view="menu">
+      <button type="button" class="flex w-full items-center gap-3 bg-sol px-4 py-4 text-left font-semibold text-ink" data-open-chat data-event="dock_assistant">
+        <span class="text-xl" aria-hidden="true">💬</span><span>{s.chatOpen}<span class="block text-xs font-normal">{({ pt: 'Responde na hora e passa para a equipe quando precisa', es: 'Responde al instante y pasa al equipo cuando hace falta', en: 'Answers right away and hands over to the team when needed' })[lang]}</span></span>
+      </button>
+      <ul class="divide-y divide-ink/10 text-sm">
+        {wa && <li><a href={wa} target="_blank" rel="noopener" class="flex items-center gap-3 px-4 py-3 font-semibold text-whatsapp hover:bg-sea-50" data-event="dock_whatsapp"><span aria-hidden="true">📱</span>{s.chatWhatsapp}</a></li>}
+        <li><a href={pagePath(lang, 'emergency')} class="flex items-center gap-3 px-4 py-3 font-semibold text-alert hover:bg-alert/5" data-event="dock_emergency_page"><span aria-hidden="true">🚨</span>{s.emergencyTitle}</a></li>
+        <li><a href={pagePath(lang, 'transfer')} class="flex items-center gap-3 px-4 py-3 hover:bg-sea-50" data-event="dock_transfer"><span aria-hidden="true">⚡</span>{m.helpTransfer}</a></li>
+        <li><a href={pagePath(lang, 'guide')} class="flex items-center gap-3 px-4 py-3 hover:bg-sea-50" data-event="dock_guide"><span aria-hidden="true">🧭</span>{m.helpGuide}</a></li>
+        <li><a href={pagePath(lang, 'concierge')} class="flex items-center gap-3 px-4 py-3 hover:bg-sea-50" data-event="dock_concierge"><span aria-hidden="true">🛎️</span>{m.helpConcierge}</a></li>
+      </ul>
+      <p class="border-t border-ink/10 px-4 py-3 text-xs leading-relaxed text-ink-soft">{s.mission}</p>
+    </div>
+
+    <!-- chat -->
+    <div class="hidden min-h-0 flex-1 flex-col" data-view="chat">
+      <p class="hidden bg-alert px-4 py-2 text-sm font-semibold text-white" data-sos role="alert">{s.chatEmergency} <a href="tel:123" class="underline">{s.sosCall}</a></p>
+      <ol class="flex max-h-96 min-h-24 flex-1 flex-col gap-2 overflow-y-auto px-4 py-3 text-sm" data-log aria-live="polite"></ol>
+      <div class="flex flex-wrap gap-2 px-4 pb-2" data-quick>
+        {s.chatQuick.map((q) => <button type="button" class="rounded-full bg-sea-50 px-3 py-1.5 text-xs font-semibold text-sea-700 ring-1 ring-sea-600/20 hover:bg-sea-100" data-q={q}>{q}</button>)}
+      </div>
+      <form class="hidden space-y-2 border-t border-ink/10 bg-sea-50 px-4 py-3" data-contact>
+        <p class="text-sm font-semibold">{s.chatContactAsk}</p>
+        <div class="grid grid-cols-[2fr_3fr] gap-2">
+          <input name="name" class="field py-2" placeholder={s.chatContactName} aria-label={s.chatContactName} autocomplete="name" maxlength="80" />
+          <input name="whatsapp" class="field py-2" placeholder="+55 11 99999-9999" aria-label={s.chatContactPhone} autocomplete="tel" inputmode="tel" required maxlength="20" />
+        </div>
+        <p class="hidden text-xs font-semibold text-alert" data-contact-error></p>
+        <button class="btn-sea w-full py-2">{s.chatContactSave}</button>
+      </form>
+      <form class="flex items-end gap-2 border-t border-ink/10 px-3 py-3" data-form>
+        <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <label class="sr-only" for="assistant-input">{s.chatPlaceholder}</label>
+        <textarea id="assistant-input" rows="1" maxlength="1500" class="field max-h-28 min-h-10 flex-1 resize-none py-2" placeholder={s.chatPlaceholder} data-input></textarea>
+        <button class="btn-primary px-4 py-2" data-send>{s.chatSend}</button>
+      </form>
+      <p class="px-4 pb-3 text-[0.7rem] leading-snug text-ink-soft">{s.chatPrivacy}</p>
+    </div>
+  </section>
+
+  <button type="button" class="ml-auto flex w-max items-center gap-2 rounded-full bg-ink py-3 pl-3 pr-4 text-sm font-semibold text-white shadow-lg shadow-black/25" data-toggle aria-expanded="false" data-event="help_dock">
+    <span class="grid size-7 place-items-center rounded-full bg-sol text-ink" aria-hidden="true">?</span>
+    <span>{({ pt: 'Ajuda 24h', es: 'Ayuda 24 h', en: '24/7 help' })[lang]}</span>
+  </button>
+</div>
+
+<script>
+  import { emergencyPattern } from '../lib/assistant/emergency';
+
+  type Msg = { role: 'user' | 'assistant'; content: string };
+  interface State { messages: Msg[]; ticketId?: string; contact?: { name: string; whatsapp: string }; offline?: boolean }
+
+  const root = document.querySelector<HTMLElement>('[data-help-dock]');
+  if (root) {
+    const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+    const t = JSON.parse(root.dataset.i18n!) as Record<string, string>;
+    const lang = root.dataset.lang!;
+    const panel = $<HTMLElement>('[data-panel]');
+    const toggle = $<HTMLButtonElement>('[data-toggle]');
+    const views = { menu: $<HTMLElement>('[data-view="menu"]'), chat: $<HTMLElement>('[data-view="chat"]') };
+    const log = $<HTMLOListElement>('[data-log]');
+    const form = $<HTMLFormElement>('[data-form]');
+    const input = $<HTMLTextAreaElement>('[data-input]');
+    const quick = $<HTMLElement>('[data-quick]');
+    const contactForm = $<HTMLFormElement>('[data-contact]');
+    const sos = $<HTMLElement>('[data-sos]');
+    const back = $<HTMLButtonElement>('[data-back]');
+    const KEY = 'gsa-assistant';
+
+    let state: State = { messages: [] };
+    try { state = JSON.parse(sessionStorage.getItem(KEY) ?? '') as State; } catch { /* vazio */ }
+    if (!Array.isArray(state.messages)) state = { messages: [] };
+    const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch { /* privado */ } };
+
+    const bubble = (text: string, who: 'user' | 'assistant' | 'note', extra?: HTMLElement) => {
+      const li = document.createElement('li');
+      li.className = who === 'user'
+        ? 'ml-8 self-end whitespace-pre-line rounded-2xl rounded-br-sm bg-sea-600 px-3 py-2 text-white'
+        : who === 'note'
+          ? 'rounded-xl bg-sol/40 px-3 py-2 text-xs font-semibold text-ink'
+          : 'mr-8 self-start whitespace-pre-line rounded-2xl rounded-bl-sm bg-sand-100 px-3 py-2 text-ink';
+      li.textContent = text;
+      if (extra) li.append(extra);
+      log.append(li);
+      log.scrollTop = log.scrollHeight;
+      return li;
+    };
+    const waLink = () => {
+      if (!root.dataset.wa) return undefined;
+      const a = document.createElement('a');
+      a.href = root.dataset.wa; a.target = '_blank'; a.rel = 'noopener';
+      a.className = 'mt-2 block font-semibold text-whatsapp underline';
+      a.textContent = 'WhatsApp';
+      return a;
+    };
+
+    const render = () => {
+      log.textContent = '';
+      bubble(t.intro, 'assistant');
+      for (const m of state.messages) bubble(m.content, m.role);
+      if (state.ticketId) bubble(t.ticket.replace('{id}', state.ticketId), 'note');
+      quick.classList.toggle('hidden', state.messages.length > 0);
+    };
+
+    const show = (view: 'menu' | 'chat') => {
+      views.menu.classList.toggle('hidden', view !== 'menu');
+      views.chat.classList.toggle('hidden', view !== 'chat');
+      views.chat.classList.toggle('flex', view === 'chat');
+      back.classList.toggle('hidden', view !== 'chat');
+      if (view === 'chat') { render(); setTimeout(() => input.focus(), 50); }
+    };
+    const open = (view: 'menu' | 'chat' = 'menu') => {
+      panel.toggleAttribute('data-open', true);
+      toggle.setAttribute('aria-expanded', 'true');
+      show(view);
+    };
+    const close = () => { panel.removeAttribute('data-open'); toggle.setAttribute('aria-expanded', 'false'); };
+
+    toggle.addEventListener('click', () => (panel.hasAttribute('data-open') ? close() : open(state.messages.length ? 'chat' : 'menu')));
+    $('[data-close]').addEventListener('click', close);
+    back.addEventListener('click', () => show('menu'));
+    $('[data-open-chat]').addEventListener('click', () => show('chat'));
+    document.querySelectorAll('[data-open-assistant]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); open('chat'); }));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.hasAttribute('data-open')) { close(); toggle.focus(); } });
+    document.addEventListener('click', (e) => {
+      const target = e.target as Element;
+      if (panel.hasAttribute('data-open') && !root.contains(target) && !target.closest('[data-open-assistant]')) close();
+    });
+
+    let busy = false;
+    const send = async (text: string) => {
+      if (busy || !text.trim()) return;
+      busy = true;
+      const content = text.trim().slice(0, 1500);
+      // mantém a alternância user/assistant exigida pela API
+      if (state.messages.at(-1)?.role === 'user') state.messages.push({ role: 'assistant', content: '…' });
+      state.messages.push({ role: 'user', content });
+      if (state.messages.length > 24) state.messages = state.messages.slice(-23);
+      while (state.messages[0]?.role !== 'user') state.messages.shift();
+      save();
+      bubble(content, 'user');
+      quick.classList.add('hidden');
+      if (emergencyPattern.test(content)) sos.classList.remove('hidden');
+      const typing = bubble(t.typing, 'note');
+      try {
+        const res = await fetch('/api/assistente/', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ lang, region: root.dataset.region, page: location.pathname, messages: state.messages, contact: state.contact, ticketId: state.ticketId, website: (form.elements.namedItem('website') as HTMLInputElement).value }),
+        });
+        const data = await res.json();
+        typing.remove();
+        if (!res.ok || !data.ok) throw new Error(data.error ?? res.status);
+        if (data.emergency) sos.classList.remove('hidden');
+        const newTicket = data.ticketId && data.ticketId !== state.ticketId;
+        const reply = data.mode !== 'offline' ? data.reply : newTicket ? t.ticket.replace('{id}', data.ticketId) : t.offline;
+        state.messages.push({ role: 'assistant', content: reply });
+        bubble(reply, 'assistant');
+        if (newTicket && data.mode === 'offline') state.ticketId = data.ticketId;
+        else if (newTicket) {
+          state.ticketId = data.ticketId;
+          bubble(t.ticket.replace('{id}', data.ticketId), 'note');
+        }
+        contactForm.classList.toggle('hidden', !data.needsContact || !!state.contact);
+        save();
+      } catch {
+        typing.remove();
+        bubble(t.error, 'assistant', waLink());
+        contactForm.classList.add('hidden');
+      } finally {
+        busy = false;
+      }
+    };
+
+    form.addEventListener('submit', (e) => { e.preventDefault(); const v = input.value; input.value = ''; void send(v); });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+    quick.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) => b.addEventListener('click', () => void send(b.dataset.q!)));
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(contactForm);
+      const whatsapp = String(fd.get('whatsapp') ?? '').trim();
+      const name = String(fd.get('name') ?? '').trim();
+      const err = $<HTMLElement>('[data-contact-error]');
+      if (!/^\+?[\d\s().-]{8,20}$/.test(whatsapp) || whatsapp.replace(/\D/g, '').length < 8) {
+        err.textContent = t.phoneInvalid; err.classList.remove('hidden'); return;
+      }
+      err.classList.add('hidden');
+      state.contact = { name, whatsapp };
+      contactForm.classList.add('hidden');
+      void send(`${t.contactLine}: ${name ? `${name}, ` : ''}${whatsapp}`);
+    });
+  }
+</script>

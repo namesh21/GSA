@@ -1,0 +1,35 @@
+---
+/** Apoio oficial ao turista (alcaldía / Policía de Turismo) + 123 e denúncia online. */
+import type { Lang } from '../i18n/ui';
+import { supportUi } from '../i18n/support';
+import { nationalLines, supportFor } from '../data/support';
+import type { RegionId } from '../data/regions';
+
+interface Props { lang: Lang; region: RegionId }
+const { lang, region } = Astro.props;
+const s = supportUi[lang];
+const list = supportFor(region);
+const tel = (n: string) => `tel:${n.replace(/[^\d+]/g, '')}`;
+---
+<div id="apoio-oficial" class="card scroll-mt-28 p-6">
+  <h3 class="font-display text-lg font-semibold">{s.officialTitle}</h3>
+  <a href="tel:123" class="mt-4 flex items-center justify-between gap-3 rounded-xl bg-alert px-4 py-3 font-semibold text-white" data-event="official_123">
+    <span>🚨 {s.emergencyTitle}</span><span class="font-display text-2xl">123</span>
+  </a>
+  {list.length === 0 && <p class="mt-4 text-sm text-ink-soft">{s.officialNone}</p>}
+  <ul class="mt-2 divide-y divide-ink/10">
+    {list.map((c) => (
+      <li class="py-3">
+        <p class="flex items-baseline justify-between gap-3">
+          <span class="font-semibold">{c.name[lang]}</span>
+          <a href={c.source} target="_blank" rel="noopener" class="shrink-0 text-xs text-ink-soft underline">{({ pt: 'fonte', es: 'fuente', en: 'source' })[lang]}</a>
+        </p>
+        {c.phone && <a href={tel(c.phone)} class="mt-1 inline-block font-semibold text-sea-700 hover:underline">{c.phone}</a>}
+        {c.where && <p class="mt-1 text-sm text-ink-soft">{c.where[lang]}</p>}
+        {c.hours && <p class="text-xs text-ink-soft">{c.hours[lang]}</p>}
+      </li>
+    ))}
+  </ul>
+  <p class="mt-2 text-sm"><a href={nationalLines.onlineReport} target="_blank" rel="noopener" class="font-semibold text-sea-700 underline">{s.onlineReport}</a></p>
+  <p class="mt-4 rounded-xl bg-sea-50 p-3 text-xs leading-relaxed text-ink-soft">{s.mission}</p>
+</div>

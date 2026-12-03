@@ -10,6 +10,7 @@ export const pages = {
   articles: { pt: '/artigos/', es: '/es/articulos/', en: '/en/articles/' },
   transfer: { pt: '/traslado-aeroporto-medellin/', es: '/es/traslado-aeropuerto-medellin/', en: '/en/medellin-airport-transfer/' },
   concierge: { pt: '/concierge-medellin/', es: '/es/concierge-medellin/', en: '/en/concierge-medellin/' },
+  emergency: { pt: '/emergencia/', es: '/es/emergencia/', en: '/en/emergency/' },
 } as const satisfies Record<string, Record<Lang, string>>;
 
 export type PageId = keyof typeof pages;

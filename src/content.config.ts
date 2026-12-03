@@ -39,4 +39,20 @@ const pillars = defineCollection({
   }),
 });
 
-export const collections = { blog, pillars };
+/** Avisos para o viajante no cluster de Medellín (eventos, alertas, dicas da semana). */
+const avisos = defineCollection({
+  loader: glob({ base: './src/content/avisos', pattern: '**/*.md' }),
+  schema: z.object({
+    title: z.string(),
+    lang: z.enum(LANGS),
+    kind: z.enum(['alerta', 'evento', 'dica']),
+    /** data de publicação do aviso */
+    date: z.coerce.date(),
+    /** some do site depois desta data (também é escondido no navegador sem precisar de novo deploy) */
+    until: z.coerce.date().optional(),
+    link: z.string().optional(),
+    region: z.enum(REGIONS).default('medellin'),
+  }),
+});
+
+export const collections = { blog, pillars, avisos };

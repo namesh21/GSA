@@ -1,14 +1,17 @@
 /**
  * Endpoint serverless (Vercel Function) do formulário de reserva/contato.
- * Destinos: ver src/lib/forward.ts.
+ * Destinos, configurados por variáveis de ambiente (ver .env.example):
+ *   RESERVA_WEBHOOK_URL  -> POST JSON para qualquer webhook (Make, Zapier, n8n, Apps Script)
+ *   RESEND_API_KEY + RESERVA_EMAIL_TO -> e-mail via Resend
  */
 import type { APIRoute } from 'astro';
-import { forwardLead } from '../../lib/forward';
+import { notify } from '../../lib/notify';
 
 export const prerender = false;
 
 const MAX = { nome: 120, email: 160, whatsapp: 30, data: 10, pessoas: 3, passeio: 120, assunto: 160, mensagem: 3000, origem: 200 } as const;
 type Field = keyof typeof MAX;
+
 
 export const POST: APIRoute = async ({ request }) => {
   const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
@@ -41,13 +44,12 @@ export const POST: APIRoute = async ({ request }) => {
   if (!data.nome || !emailOk || !data.mensagem || form.get('consentimento') !== 'sim') return back(false);
 
   const payload = { tipo, lang, ...data, recebidoEm: new Date().toISOString() };
-  try {
-    await forwardLead(payload, { subject: `${tipo === 'booking' ? 'Reserva Medellín' : 'Contato'} — ${data.nome}`, replyTo: data.email });
-    return back(true);
-  } catch (err) {
-    console.error('[reserva] falha ao encaminhar', err);
-    return back(false);
-  }
+  const ok = await notify({
+    subject: `${tipo === 'booking' ? 'Reserva Medellín' : 'Contato'} — ${data.nome}`,
+    payload,
+    replyTo: data.email,
+  });
+  return back(ok);
 };
 
 export const ALL: APIRoute = () => new Response(null, { status: 405, headers: { allow: 'POST' } });

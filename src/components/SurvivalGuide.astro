@@ -1,0 +1,47 @@
+---
+/** Guia básico do cluster: sobreviver, segurança (com embaixadas e tremores) e diversão. */
+import type { Lang } from '../i18n/ui';
+import { cityUi, fill } from '../i18n/city';
+import { regionGuides } from '../data/regionGuide';
+import type { RegionId } from '../data/regions';
+import EmbassyCard from './EmbassyCard.astro';
+import QuakeCard from './QuakeCard.astro';
+import OfficialSupportCard from './OfficialSupportCard.astro';
+
+interface Props { lang: Lang; region: RegionId }
+const { lang, region } = Astro.props;
+const m = cityUi[lang];
+const g = regionGuides[region]!;
+const cols = [
+  { id: 'survive', title: m.survive, items: g.survive[lang], tone: 'bg-sea-600' },
+  { id: 'safety', title: m.safety, items: g.safety[lang], tone: 'bg-alert' },
+  { id: 'fun', title: m.fun, items: g.fun[lang], tone: 'bg-sol' },
+];
+---
+<section class="container-site py-14" aria-labelledby="guide-title">
+  <h2 id="guide-title" class="text-3xl font-semibold">{fill(m.guideTitle, g.place)}</h2>
+  <p class="mt-2 text-ink-soft">{m.guideLead}</p>
+  <div class="mt-8 grid gap-6 lg:grid-cols-3">
+    {cols.map((c) => (
+      <div class="card overflow-hidden" id={`guia-${c.id}`}>
+        <div class:list={['h-1.5', c.tone]} aria-hidden="true"></div>
+        <div class="p-6">
+          <h3 class="font-display text-xl font-semibold">{c.title}</h3>
+          <ul class="mt-4 space-y-4">
+            {c.items.map((i) => (
+              <li class="flex gap-3">
+                <span class="text-xl" aria-hidden="true">{i.icon}</span>
+                <span><span class="block font-semibold">{i.title}</span><span class="block text-sm text-ink-soft">{i.text}</span></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="mt-6 grid gap-6 lg:grid-cols-3">
+    <OfficialSupportCard lang={lang} region={region} />
+    <EmbassyCard lang={lang} region={region} />
+    <QuakeCard lang={lang} region={region} />
+  </div>
+</section>
