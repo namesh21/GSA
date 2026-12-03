@@ -1,15 +1,8 @@
 ---
-/** Marca: sete faixas do mar de San Andrés, do raso ao profundo. */
+/** Logo oficial do Guia San Andrés (palmeira + nome). Em fundo escuro vai sobre um selo claro. */
 interface Props { label: string; class?: string; inverted?: boolean }
 const { label, class: cls = '', inverted = false } = Astro.props;
-const bands = ['#c9f4ec', '#8fe6da', '#3ccfc4', '#00a6a6', '#0a84a0', '#0b5f7a', '#062a3a'];
 ---
-<span class:list={['inline-flex items-center gap-2.5', cls]}>
-  <svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true">
-    <defs><clipPath id="gsa-mark"><rect width="28" height="28" rx="8" /></clipPath></defs>
-    <g clip-path="url(#gsa-mark)">
-      {bands.map((c, i) => <rect x="0" y={i * 4} width="28" height="4.2" fill={c} />)}
-    </g>
-  </svg>
-  <span class:list={['font-display text-[0.98rem] font-semibold leading-none tracking-[-0.03em]', inverted ? 'text-white' : 'text-ink']}>{label}</span>
+<span class:list={['inline-flex items-center', inverted && 'rounded-2xl bg-white px-3 py-2', cls]}>
+  <img src="/logo-guia-san-andres.png" alt={label} width="350" height="92" class="h-9 w-auto sm:h-10" decoding="async" />
 </span>
