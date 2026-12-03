@@ -8,6 +8,26 @@ import type { APIRoute } from 'astro';
 import { inputFromForm, validate, buildRecord } from '../../lib/transfer';
 import { notify } from '../../lib/notify';
 import { signBooking } from '../../lib/ops/token';
+import { hasWhatsApp } from '../../lib/whatsapp';
+import { zones } from '../../data/transfer';
+import { transferUi } from '../../i18n/transfer';
+
+/** Mensagem pronta de WhatsApp com a pré-reserva, para quando o envio automático falhar. */
+function whatsappText(r: ReturnType<typeof buildRecord>): string {
+  const x = transferUi[r.lang];
+  const zone = zones.find((z) => z.id === r.zone)?.name[r.lang] ?? r.zone;
+  const legs = r.legs.map((l) => `• ${l.direction === 'airport_to_city' ? x.waLegArrival : x.waLegDeparture}: ${l.flightNumber}, ${l.pickupAt.slice(0, 16).replace('T', ' ')}`);
+  return [
+    x.waSummary,
+    `${r.id}`,
+    ...legs,
+    `${zone} — ${r.destination}`,
+    x.waPeople.replace('{p}', String(r.passengers)).replace('{b}', String(r.largeBags)).replace('{s}', String(r.childSeats)),
+    `${x.waTotal}: COP ${r.quotedTotal.toLocaleString('es-CO')}`,
+    `${r.customer.name} · ${r.customer.whatsapp} · ${r.customer.email}`,
+    r.notes,
+  ].filter(Boolean).join('\n');
+}
 
 export const prerender = false;
 
@@ -49,6 +69,8 @@ export const POST: APIRoute = async ({ request }) => {
     replyTo: record.customer.email,
   });
   if (!ok) {
+    // sem destino automático (ou falha): se houver WhatsApp, o cliente envia a pré-reserva por lá
+    if (wantsJson && hasWhatsApp) return json({ ok: true, delivered: false, booking: record, whatsappText: whatsappText(record) });
     if (!wantsJson) return backTo(request, false);
     return json({ ok: false, error: 'delivery_failed' }, 502);
   }

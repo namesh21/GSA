@@ -4,8 +4,8 @@ import type { Lang } from './ui';
 export const premiumUi = {
   pt: {
     name: 'Premium Medellín',
-    bar: 'Em Medellín: traslado elétrico do aeroporto, guia particular em português e concierge.',
-    barShort: 'Traslado elétrico do aeroporto MDE',
+    bar: 'Por enquanto atendemos só em Medellín: traslado elétrico do aeroporto, guia particular em português e concierge.',
+    barShort: 'Atendimento só em Medellín, por enquanto',
     bookTransfer: 'Reservar traslado',
     sectionTitle: 'Chegue a Medellín como quem já mora lá',
     sectionLead: 'Três serviços nossos, operados por gente que vive na cidade. Você reserva pelo site e fala com uma pessoa no WhatsApp.',
@@ -32,8 +32,8 @@ export const premiumUi = {
   },
   es: {
     name: 'Premium Medellín',
-    bar: 'En Medellín: traslado eléctrico del aeropuerto, guía privado y concierge.',
-    barShort: 'Traslado eléctrico del aeropuerto MDE',
+    bar: 'Por ahora solo atendemos en Medellín: traslado eléctrico del aeropuerto, guía privado y concierge.',
+    barShort: 'Por ahora solo atendemos en Medellín',
     bookTransfer: 'Reservar traslado',
     sectionTitle: 'Llega a Medellín como quien ya vive allá',
     sectionLead: 'Tres servicios propios, operados por gente que vive en la ciudad. Reservas en el sitio y hablas con una persona por WhatsApp.',
@@ -60,8 +60,8 @@ export const premiumUi = {
   },
   en: {
     name: 'Premium Medellín',
-    bar: 'In Medellín: electric airport transfer, private guide and concierge.',
-    barShort: 'Electric MDE airport transfer',
+    bar: 'For now we only operate in Medellín: electric airport transfer, private guide and concierge.',
+    barShort: 'For now we only operate in Medellín',
     bookTransfer: 'Book a transfer',
     sectionTitle: 'Arrive in Medellín like a local',
     sectionLead: 'Three services of our own, run by people who live in the city. Book on the site and talk to a real person on WhatsApp.',
