@@ -286,7 +286,7 @@ const err = (name: string) => `<p class="mt-1 hidden text-sm text-alert" data-er
     <div data-step="4" hidden class="mx-auto max-w-2xl" tabindex="-1">
       <div class="card p-6 text-center sm:p-10">
         <p class="text-5xl" aria-hidden="true">✅</p>
-        <h2 class="mt-4 text-3xl font-semibold">{x.confirmedTitle}</h2>
+        <h2 class="mt-4 text-3xl font-semibold" data-confirm-title>{x.confirmedTitle}</h2>
         <p class="mt-3 text-ink-soft" data-confirm-lead></p>
         <div class="mt-6 flex flex-wrap justify-center gap-3">
           <a class="btn-whatsapp hidden" data-confirm-wa target="_blank" rel="noopener">{x.whatsappCta}</a>
@@ -485,7 +485,15 @@ const err = (name: string) => `<p class="mt-1 hidden text-sm text-alert" data-er
         const b = body.booking;
         try { sessionStorage.setItem('gt-last-booking', JSON.stringify(b)); } catch { /* modo privado */ }
         $('[data-confirm-lead]').textContent = ui.confirmedLead.replace('{id}', b.id);
-        if (data.waNumber) {
+        if (body.delivered === false && data.waNumber) {
+          // envio automático indisponível: a pré-reserva segue pelo WhatsApp com todos os dados
+          $('[data-confirm-title]').textContent = ui.pendingTitle;
+          $('[data-confirm-lead]').textContent = ui.pendingLead.replace('{id}', b.id);
+          const wa = $<HTMLAnchorElement>('[data-confirm-wa]');
+          wa.href = `https://wa.me/${data.waNumber}?text=${encodeURIComponent(body.whatsappText)}`;
+          wa.textContent = ui.pendingCta;
+          wa.classList.remove('hidden');
+        } else if (data.waNumber) {
           const wa = $<HTMLAnchorElement>('[data-confirm-wa]');
           wa.href = `https://wa.me/${data.waNumber}?text=${encodeURIComponent(ui.whatsappMessage.replace('{id}', b.id))}`;
           wa.classList.remove('hidden');

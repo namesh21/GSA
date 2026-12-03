@@ -45,7 +45,7 @@ function servicesBlock(): string {
 - Traslado privado aeroporto MDE ⇄ Medellín em carro elétrico, com acompanhamento do voo: ${SITE}${pages.transfer.pt} (o preço aparece na própria página, conforme o bairro; não cite valores).
 - Guia turístico privado em Medellín (Comuna 13, Guatapé, café, noite): ${SITE}${pages.guide.pt}
 - Concierge em Medellín: ${items}. Página: ${SITE}${pages.concierge.pt}
-- Fora de Medellín: não executamos serviços, mas orientamos e encaminhamos.
+- No momento a equipe atende APENAS em Medellín. Fora de Medellín não executamos serviços nem acompanhamento presencial: deixe isso explícito para o visitante, oriente com informação e contatos oficiais e, se ele quiser, registre o caso para a equipe acompanhar à distância.
 Página de emergência com todos os contatos: ${SITE}${pages.emergency.pt}`;
 }
 

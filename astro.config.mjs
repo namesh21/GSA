@@ -20,7 +20,8 @@ export default defineConfig({
     sitemap({
       i18n: { defaultLocale: 'pt', locales: { pt: 'pt-BR', es: 'es-CO', en: 'en' } },
       // cidades sem artigos ainda saem com noindex; mantê-las fora do sitemap
-      filter: (page) => !/\/(404|santa-marta|pereira|salento)\/?$/.test(page),
+      // páginas internas da operação também ficam de fora
+      filter: (page) => !/\/(404|santa-marta|pereira|salento)\/?$/.test(page) && !page.includes('/operacao/'),
     }),
   ],
   vite: {
