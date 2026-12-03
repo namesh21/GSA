@@ -4,15 +4,18 @@ import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import { regions, regionPath } from '../data/regions';
 import { pagePath } from '../data/routes';
+import { supportUi } from '../i18n/support';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const year = new Date().getFullYear();
+const sos = supportUi[lang];
 const sitePages = [
   { label: t('nav.tours'), href: pagePath(lang, 'tours') },
   { label: t('guide.badge'), href: pagePath(lang, 'guide') },
   { label: t('nav.articles'), href: pagePath(lang, 'articles') },
+  { label: sos.emergencyTitle, href: pagePath(lang, 'emergency') },
   { label: t('nav.contact'), href: pagePath(lang, 'contact') },
   { label: t('nav.privacy'), href: pagePath(lang, 'privacy') },
 ];
@@ -24,6 +27,8 @@ const sitePages = [
     <div class="max-w-sm">
       <Logo label={t('site.name')} inverted />
       <p class="mt-4 text-sm leading-relaxed text-sea-100/80">{t('footer.about')}</p>
+      <p class="mt-4 text-sm leading-relaxed text-sea-100/80">{sos.mission}</p>
+      <a href="tel:123" class="mt-4 inline-flex items-center gap-2 rounded-full bg-alert px-4 py-2 text-sm font-semibold text-white">🚨 {sos.sosCall}</a>
     </div>
     <div>
       <h2 class="font-sans text-sm font-semibold text-sun-300">{t('footer.explore')}</h2>

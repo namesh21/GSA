@@ -6,6 +6,7 @@ import { regionGuides } from '../data/regionGuide';
 import type { RegionId } from '../data/regions';
 import EmbassyCard from './EmbassyCard.astro';
 import QuakeCard from './QuakeCard.astro';
+import OfficialSupportCard from './OfficialSupportCard.astro';
 
 interface Props { lang: Lang; region: RegionId }
 const { lang, region } = Astro.props;
@@ -38,7 +39,8 @@ const cols = [
       </div>
     ))}
   </div>
-  <div class="mt-6 grid gap-6 lg:grid-cols-2">
+  <div class="mt-6 grid gap-6 lg:grid-cols-3">
+    <OfficialSupportCard lang={lang} region={region} />
     <EmbassyCard lang={lang} region={region} />
     <QuakeCard lang={lang} region={region} />
   </div>

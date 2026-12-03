@@ -86,3 +86,17 @@ Sub-marca verde/dourada para os serviços pagos, visível em todo o site: faixa 
 1. Revisar textos da landing (`src/data/guide.ts`): passeios, durações e FAQ foram escritos a partir dos posts; preços estão "sob consulta".
 2. Preencher as variáveis de ambiente acima.
 3. Apontar o domínio na Vercel, rodar `node scripts/check-redirects.ts --live https://www.guiasanandres.info` e enviar `sitemap-index.xml` no Search Console.
+
+## Apoio 24h: emergência, contatos oficiais e assistente
+
+O site se posiciona como apoio ao turista: não é delegacia nem embaixada; ajuda a resolver, encaminha e acompanha até a pessoa chegar e sair em segurança.
+
+- **123 sempre visível**: botão vermelho no cabeçalho de todas as páginas, no rodapé, no botão "Ajuda 24h" e na página `/emergencia/` (`/es/emergencia/`).
+- **Apoio oficial por cidade** (`src/data/support.ts`): alcaldías, Polícia de Turismo e pontos de informação turística, cada um com fonte oficial e data. Onde não há embaixada nem telefone oficial verificado, o cartão mostra o 123 e a denúncia online da Polícia Nacional. Para incluir um número, adicione com a fonte.
+- **Assistente 24h** (`/api/assistente/`, widget em `src/components/HelpDock.astro`, abre também por qualquer `[data-open-assistant]`):
+  - usa a Claude API (`ANTHROPIC_API_KEY`) com saída estruturada: resposta, categoria, urgência, encaminhamento (`respondido`, `equipe_gsa`, `autoridade`, `emergencia_123`) e resumo para a equipe;
+  - o prompt é montado com os mesmos dados do site (`src/lib/assistant/knowledge.ts`), então o assistente só cita números publicados aqui;
+  - quando a equipe precisa agir, pede o WhatsApp e abre um chamado `SUP-AAMMDD-XXXXX` pelos destinos do `notify` (webhook/e-mail), com 🚨 no assunto se for crítico;
+  - palavras de emergência mostram na hora a faixa "ligue 123", antes de qualquer resposta;
+  - sem chave, vira formulário de chamado (modo `offline`); se a API falhar, responde com 123 + WhatsApp e ainda abre o chamado;
+  - fallback de modelo do lado do servidor ativado (`fallbacks: 'default'`); limite de 20 mensagens por IP a cada 10 min por instância. Para tráfego alto, adicione uma regra de rate limit no Firewall da Vercel para `/api/assistente/`.

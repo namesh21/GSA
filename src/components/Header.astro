@@ -6,6 +6,7 @@ import { useTranslations, localePath } from '../i18n/utils';
 import { languages, type Lang } from '../i18n/ui';
 import { hubRegions, citiesOf, regionPath, cityPath } from '../data/regions';
 import { pagePath } from '../data/routes';
+import { supportUi } from '../i18n/support';
 import type { Alternates } from '../layouts/BaseLayout.astro';
 
 interface Props { lang: Lang; alternates: Alternates }
@@ -15,6 +16,7 @@ const other: Lang = lang === 'pt' ? 'es' : 'pt';
 const switchHref = alternates[other] ?? localePath(other, '/');
 const current = Astro.url.pathname;
 const pr = premiumUi[lang];
+const sos = supportUi[lang];
 
 const nav = hubRegions.map((r) => ({
   label: t(`nav.${r.id}` as 'nav.caribe'),
@@ -59,6 +61,8 @@ const isActive = (href: string) => href !== '/' && href !== '/es/' && current.st
     </nav>
 
     <div class="flex items-center gap-2">
+      <a href="tel:123" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-alert px-3 py-1.5 text-sm font-semibold text-white" aria-label={`${sos.sosCall} (${sos.sos})`} data-event="header_123"><span aria-hidden="true">🚨</span>123</a>
+      <a href={pagePath(lang, 'emergency')} class="hidden whitespace-nowrap text-sm font-semibold text-alert underline-offset-4 hover:underline 2xl:inline">{sos.sos}</a>
       <a href={pagePath(lang, 'transfer')} class="btn-primary hidden whitespace-nowrap px-4 py-2 sm:inline-flex" data-event="header_transfer">{pr.bookTransfer}</a>
       <a href={switchHref} hreflang={other === 'pt' ? 'pt-BR' : 'es-CO'} lang={other === 'pt' ? 'pt-BR' : 'es-CO'} class="rounded-full border border-ink/15 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide hover:border-ink/40" aria-label={`${t('a11y.langSwitch')}: ${languages[other]}`}>
         {other}

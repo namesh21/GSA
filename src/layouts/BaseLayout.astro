@@ -21,13 +21,13 @@ interface Props {
   type?: 'website' | 'article';
   schema?: Record<string, unknown> | Record<string, unknown>[];
   noindex?: boolean;
-  /** mostra o botão flutuante de ajuda (WhatsApp, serviços, 123) em Medellín e nos serviços */
+  /** legado: o botão de ajuda agora aparece em todas as páginas */
   whatsapp?: boolean;
   publishedTime?: Date;
   modifiedTime?: Date;
 }
 
-const { lang, title, description, alternates, image, type = 'website', schema, noindex = false, whatsapp = false, publishedTime, modifiedTime } = Astro.props;
+const { lang, title, description, alternates, image, type = 'website', schema, noindex = false, publishedTime, modifiedTime } = Astro.props;
 const t = useTranslations(lang);
 const site = Astro.site!;
 const selfPath = alternates[lang] ?? Astro.url.pathname;
@@ -91,6 +91,6 @@ const schemas = [orgSchema, ...(schema ? (Array.isArray(schema) ? schema : [sche
       <slot />
     </main>
     <Footer lang={lang} />
-    {whatsapp && <HelpDock lang={lang} />}
+    <HelpDock lang={lang} />
   </body>
 </html>

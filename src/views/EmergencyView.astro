@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import OfficialSupportCard from '../components/OfficialSupportCard.astro';
+import EmbassyCard from '../components/EmbassyCard.astro';
+import type { Lang } from '../i18n/ui';
+import { supportUi } from '../i18n/support';
+import { pages } from '../data/routes';
+import { regionGuides } from '../data/regionGuide';
+import { getRegion, type RegionId } from '../data/regions';
+import { whatsappUrl } from '../lib/whatsapp';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = supportUi[lang];
+const regionIds = Object.keys(regionGuides) as RegionId[];
+const wa = whatsappUrl(lang === 'pt' ? 'Olá! Preciso de ajuda (vim da página de emergência).' : '¡Hola! Necesito ayuda (vengo de la página de emergencia).');
+const title = s.emergencyTitle;
+const description = s.emergencyLead;
+---
+<BaseLayout lang={lang} title={title} description={description} alternates={pages.emergency}>
+  <section class="bg-alert text-white">
+    <div class="container-site grid gap-8 py-12 md:grid-cols-[1.3fr_1fr] md:items-center">
+      <div>
+        <h1 class="text-4xl font-semibold sm:text-5xl">{title}</h1>
+        <p class="mt-4 max-w-xl text-lg text-white/90">{s.emergencyLead}</p>
+        <ol class="mt-6 max-w-xl space-y-2">
+          {s.emergencySteps.map((step, i) => (
+            <li class="flex gap-3"><span class="grid size-7 shrink-0 place-items-center rounded-full bg-white font-semibold text-alert">{i + 1}</span><span>{step}</span></li>
+          ))}
+        </ol>
+      </div>
+      <div class="flex flex-col gap-3">
+        <a href="tel:123" class="flex items-center justify-center gap-4 rounded-3xl bg-white px-6 py-6 text-alert shadow-xl" data-event="emergency_123">
+          <span class="text-lg font-semibold">{s.sosCall}</span><span class="font-display text-6xl font-bold leading-none">123</span>
+        </a>
+        <button type="button" class="btn bg-ink text-white" data-open-assistant data-event="emergency_assistant">💬 {s.chatOpen}</button>
+        {wa && <a href={wa} target="_blank" rel="noopener" class="btn-whatsapp" data-event="emergency_whatsapp">{s.chatWhatsapp}</a>}
+      </div>
+    </div>
+  </section>
+
+  <div class="container-site py-12">
+    <p class="max-w-3xl rounded-2xl bg-sea-50 p-5 text-ink">{s.mission}</p>
+
+    <h2 class="mt-12 text-3xl font-semibold">{s.officialTitle} · {s.byCity}</h2>
+    <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {regionIds.map((r) => (
+        <section aria-labelledby={`r-${r}`}>
+          <h3 id={`r-${r}`} class="mb-3 font-display text-lg font-semibold">{getRegion(r).name[lang]}</h3>
+          <OfficialSupportCard lang={lang} region={r} />
+        </section>
+      ))}
+    </div>
+
+    <div class="mt-12 max-w-2xl">
+      <EmbassyCard lang={lang} region="bogota" />
+    </div>
+  </div>
+</BaseLayout>
