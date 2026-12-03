@@ -19,19 +19,27 @@ Antioquian cooking was born in the mountains, with the *arrieros* who crossed th
 
 ### Bandeja paisa
 
+![Bandeja paisa with steak, chorizo, fried eggs, avocado, sweet plantain, arepa and beans](/images/blog/2026-12-bandeja-paisa.jpg)
+
 Antioquia's signature dish: beans, rice, ground beef, pork crackling (*chicharrón*), chorizo, a fried egg, sweet plantain, avocado and arepa, all on the same plate. Think of it as the ultimate set lunch: the beans are thick and full of pork flavor.
 
 It is a lunch dish, meant to be enjoyed slowly. If you are not that hungry, order a **media bandeja** (half portion) or share it.
 
 ### Sancocho
 
+![Pot of sancocho with corn, cassava, meat and vegetables, served with rice](/images/blog/2026-12-sancocho.webp)
+
 A thick, comforting broth with meat (hen, ribs or a mix), cassava, potato, corn on the cob and green plantain. It comes with rice, avocado and lime. It is the dish of Sunday family lunches and is perfect on a rainy day, which Medellín has plenty of.
 
 ### Mondongo
 
+![Bowl of mondongo tripe soup with vegetables, avocado and lime](/images/blog/2026-12-mondongo.webp)
+
 Tripe soup with pork, chorizo, potato, cassava and vegetables, seasoned with cumin and cilantro. It is eaten with rice, avocado, banana and arepa. Many people hesitate before trying it and then order it again. If you have had menudo or callos, you will recognize the family resemblance.
 
 ### Fríjoles antioqueños
+
+![Beans in a clay pot with a wooden spoon](/images/blog/2026-12-frijoles.jpg)
 
 The everyday paisa beans, cooked with pork and served with rice, sweet plantain, avocado and arepa. It is the "simple" version of the bandeja paisa.
 
@@ -45,9 +53,13 @@ Paisa street food: grilled chorizo with arepa and lime, corn-dough empanadas fil
 
 ### Mazamorra, natilla and buñuelos
 
+![Buñuelos in a basket, a Colombian Christmas treat](/images/blog/2026-12-bunuelos.jpg)
+
 Mazamorra is cooked corn served cold with milk and a piece of *panela* (unrefined cane sugar), the classic "dessert" after a bandeja. In December, natilla (a custard-like sweet) and buñuelos (cheese fritters) are in every home.
 
 ## Aguapanela: the drink that surprises visitors
+
+![Mug of aguapanela with lime, next to panela blocks and powder](/images/blog/2026-12-aguapanela.jpg)
 
 Aguapanela is simply **panela dissolved in water**. It sounds too simple, but it is one of the most popular drinks in the country.
 
