@@ -1,15 +1,15 @@
 ---
 import Breadcrumbs from './Breadcrumbs.astro';
 import type { Lang } from '../i18n/ui';
-interface Props { lang: Lang; title: string; intro: string; eyebrow?: string; image?: string; fallback: string; crumbs: { label: string; href?: string }[] }
-const { lang, title, intro, eyebrow, image, fallback, crumbs } = Astro.props;
+interface Props { lang: Lang; title: string; intro: string; eyebrow?: string; image?: string; fallback: string; crumbs: { label: string; href?: string }[]; premium?: boolean }
+const { lang, title, intro, eyebrow, image, fallback, crumbs, premium = false } = Astro.props;
 ---
-<section class="relative overflow-hidden bg-sea-900 text-white">
+<section class:list={['relative overflow-hidden text-white', premium ? 'premium-surface' : 'bg-sea-900']}>
   <img src={image ?? fallback} alt="" class="absolute inset-0 h-full w-full object-cover opacity-45" fetchpriority="high" />
-  <div class="absolute inset-0 bg-gradient-to-t from-sea-900 via-sea-900/60 to-sea-900/30"></div>
+  <div class:list={['absolute inset-0 bg-gradient-to-t', premium ? 'from-forest-900 via-forest-900/70 to-forest-900/30' : 'from-sea-900 via-sea-900/60 to-sea-900/30']}></div>
   <div class="container-site relative pb-14 pt-8 sm:pb-20">
     <div class="[&_a]:text-white/80 [&_span]:text-white/80"><Breadcrumbs lang={lang} items={crumbs} /></div>
-    {eyebrow && <p class="mt-10 text-xs font-semibold uppercase tracking-[0.16em] text-sun-300">{eyebrow}</p>}
+    {eyebrow && <p class:list={['mt-10 font-display text-sm font-semibold', premium ? 'text-gold' : 'text-sun-300']}>{eyebrow}</p>}
     <h1 class:list={['max-w-3xl text-4xl font-semibold leading-tight sm:text-5xl', eyebrow ? 'mt-3' : 'mt-10']}>{title}</h1>
     <p class="mt-5 max-w-2xl text-lg leading-relaxed text-sea-50/90">{intro}</p>
     <slot />

@@ -4,6 +4,7 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import PostGrid from '../components/PostGrid.astro';
 import AffiliateBox from '../components/AffiliateBox.astro';
 import GuideCta from '../components/GuideCta.astro';
+import ServiceRail from '../components/ServiceRail.astro';
 import { render } from 'astro:content';
 import { useTranslations, formatDate, readingTime } from '../i18n/utils';
 import { htmlLang } from '../i18n/ui';
@@ -55,27 +56,28 @@ const schema = [
   <article>
     <header class="container-site pt-8">
       <Breadcrumbs lang={lang} items={crumbs} />
-      <div class="mx-auto mt-10 max-w-3xl">
+      <div class="mx-auto mt-10 max-w-5xl"><div class="max-w-3xl">
         <a href={c ? cityPath(lang, c.id) : regionPath(lang, region)} class="eyebrow hover:underline" style={`color:${r.accent}`}>{c?.name ?? r.name[lang]}</a>
         <h1 class="mt-3 text-3xl font-semibold leading-tight sm:text-5xl">{title}</h1>
         <p class="mt-5 text-lg leading-relaxed text-ink-soft">{description}</p>
         <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-soft">
           <span>{t('post.publishedOn')} <time datetime={pubDate.toISOString()}>{formatDate(pubDate, lang)}</time></span>
-          {updatedDate && <span>· {t('post.updatedOn')} <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate, lang)}</time></span>}
-          <span>· {t('post.readTime', { n: minutes })}</span>
+          {updatedDate && <span>{t('post.updatedOn')} <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate, lang)}</time></span>}
+          <span>{t('post.readTime', { n: minutes })}</span>
           {translation && <a href={postUrl(translation)} hreflang={htmlLang[translation.data.lang]} class="rounded-full border border-ink/15 px-3 py-1 font-medium text-ink hover:border-ink/40">{t('post.readIn')}</a>}
         </div>
-      </div>
+      </div></div>
       <figure class="mx-auto mt-10 max-w-5xl overflow-hidden rounded-3xl bg-sea-100">
         <img src={heroImage ?? `/images/fallback/${region}.svg`} alt={heroImage ? (heroAlt ?? '') : ''} class="aspect-video w-full object-cover" fetchpriority="high" />
       </figure>
     </header>
 
     <div class="container-site mt-12">
-      <div class="mx-auto max-w-3xl">
+      <div class="mx-auto grid max-w-5xl gap-12 lg:grid-cols-[minmax(0,1fr)_17rem]">
+      <div class="min-w-0">
         {toc.length >= 3 && (
           <nav aria-labelledby="toc-title" class="mb-10 rounded-2xl bg-sand-100 p-5">
-            <p id="toc-title" class="text-sm font-semibold uppercase tracking-wide text-ink-soft">{t('post.toc')}</p>
+            <p id="toc-title" class="text-sm font-semibold text-ink-soft">{t('post.toc')}</p>
             <ol class="mt-3 list-decimal space-y-1.5 pl-5 text-[0.95rem]">
               {toc.map((h) => <li><a href={`#${h.slug}`} class="text-sea-700 hover:underline">{h.text}</a></li>)}
             </ol>
@@ -86,6 +88,8 @@ const schema = [
           {region === 'medellin' ? <GuideCta lang={lang} /> : <AffiliateBox lang={lang} region={region} city={city} />}
         </div>
       </div>
+      <aside class="lg:sticky lg:top-24 lg:self-start"><ServiceRail lang={lang} /></aside>
+      </div>
     </div>
   </article>
 
@@ -93,7 +97,7 @@ const schema = [
     <section class="container-site mt-20">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <h2 class="text-3xl font-semibold">{t('post.related')}</h2>
-        <a href={c ? cityPath(lang, c.id) : regionPath(lang, region)} class="font-semibold text-sea-700 hover:underline">{t('post.backToHub', { region: c?.name ?? r.name[lang] })} →</a>
+        <a href={c ? cityPath(lang, c.id) : regionPath(lang, region)} class="font-semibold text-sea-700 hover:underline">{t('post.backToHub', { region: c?.name ?? r.name[lang] })}</a>
       </div>
       <div class="mt-8"><PostGrid posts={related} /></div>
     </section>

@@ -24,11 +24,11 @@ const req = `(${t('form.required')})`;
 
   <div class="grid gap-5 sm:grid-cols-2">
     <div>
-      <label class="label" for={`${id}-nome`}>{t('form.name')} <span class="sr-only">{req}</span><span aria-hidden="true" class="text-coral-600">*</span></label>
+      <label class="label" for={`${id}-nome`}>{t('form.name')} <span class="sr-only">{req}</span><span aria-hidden="true" class="text-alert">*</span></label>
       <input class="field" id={`${id}-nome`} name="nome" required autocomplete="name" maxlength="120" />
     </div>
     <div>
-      <label class="label" for={`${id}-email`}>{t('form.email')} <span class="sr-only">{req}</span><span aria-hidden="true" class="text-coral-600">*</span></label>
+      <label class="label" for={`${id}-email`}>{t('form.email')} <span class="sr-only">{req}</span><span aria-hidden="true" class="text-alert">*</span></label>
       <input class="field" id={`${id}-email`} name="email" type="email" required autocomplete="email" maxlength="160" />
     </div>
   </div>
@@ -65,7 +65,7 @@ const req = `(${t('form.required')})`;
   )}
 
   <div>
-    <label class="label" for={`${id}-mensagem`}>{t('form.message')} <span class="sr-only">{req}</span><span aria-hidden="true" class="text-coral-600">*</span></label>
+    <label class="label" for={`${id}-mensagem`}>{t('form.message')} <span class="sr-only">{req}</span><span aria-hidden="true" class="text-alert">*</span></label>
     <textarea class="field min-h-32" id={`${id}-mensagem`} name="mensagem" required maxlength="3000" rows="5" placeholder={mode === 'booking' ? t('form.messagePlaceholder') : ''}></textarea>
   </div>
 
@@ -91,14 +91,14 @@ const req = `(${t('form.required')})`;
       status.className = 'text-sm font-medium text-palm-600';
     } else if (params.get('enviado') === '0') {
       status.textContent = status.dataset.error ?? '';
-      status.className = 'text-sm font-medium text-coral-600';
+      status.className = 'text-sm font-medium text-alert';
     }
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!form.checkValidity()) {
         form.reportValidity();
         status.textContent = status.dataset.invalid ?? '';
-        status.className = 'text-sm font-medium text-coral-600';
+        status.className = 'text-sm font-medium text-alert';
         return;
       }
       button.disabled = true;
@@ -111,7 +111,7 @@ const req = `(${t('form.required')})`;
         status.className = 'text-sm font-medium text-palm-600';
       } catch {
         status.textContent = status.dataset.error ?? '';
-        status.className = 'text-sm font-medium text-coral-600';
+        status.className = 'text-sm font-medium text-alert';
       } finally {
         button.disabled = false;
         button.textContent = label;

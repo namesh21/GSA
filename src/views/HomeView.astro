@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostGrid from '../components/PostGrid.astro';
+import QuickQuote from '../components/QuickQuote.astro';
+import PremiumServices from '../components/PremiumServices.astro';
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import { hubRegions, regionPath, getRegion } from '../data/regions';
 import { pages, pagePath } from '../data/routes';
 import { getPosts } from '../lib/posts';
-import { whatsappUrl } from '../lib/whatsapp';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -15,25 +16,30 @@ const posts = await getPosts(lang);
 const latest = posts.slice(0, 6);
 const essentials = posts.filter((p) => p.data.region === 'colombia').slice(0, 3);
 const counts = Object.fromEntries(hubRegions.map((r) => [r.id, posts.filter((p) => p.data.region === r.id).length]));
-const wa = whatsappUrl(t('guide.whatsappMessage'));
 const colombia = getRegion('colombia');
 ---
 <BaseLayout lang={lang} title={`${t('site.name')}: ${t('site.tagline')}`} description={t('site.description')} alternates={pages.home} image="/images/blog/2021-06-praia-de-manzanillo.jpg">
-  <section class="relative overflow-hidden">
+  <section class="relative overflow-hidden bg-sea-900">
     <div class="absolute inset-0">
       <img src="/images/blog/2021-06-praia-de-manzanillo.jpg" alt="" class="h-full w-full object-cover" fetchpriority="high" />
-      <div class="absolute inset-0 bg-gradient-to-r from-sea-900/90 via-sea-900/65 to-sea-900/20"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-sea-900 via-sea-900/80 to-sea-900/25"></div>
     </div>
-    <div class="container-site relative py-20 text-white sm:py-28 lg:py-32">
-      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-sun-300">{t('home.eyebrow')}</p>
-      <h1 class="mt-4 max-w-2xl text-4xl font-semibold leading-[1.08] sm:text-5xl lg:text-6xl">{t('home.title')}</h1>
-      <p class="mt-5 max-w-xl text-lg leading-relaxed text-sea-50/90">{t('home.lead')}</p>
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a href="#regioes" class="btn-primary">{t('home.ctaRegions')}</a>
-        <a href={pagePath(lang, 'guide')} class="btn border border-white/40 text-white hover:bg-white/10">{t('home.ctaGuide')}</a>
+    <div class="container-site relative grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.25fr_1fr] lg:py-24">
+      <div class="text-white">
+        <p class="font-display text-sm font-semibold text-sun-300">{t('home.eyebrow')}</p>
+        <h1 class="mt-4 max-w-xl text-[2.4rem] leading-[1.04] sm:text-6xl">{t('home.title')}</h1>
+        <p class="mt-6 max-w-lg text-lg leading-relaxed text-white/85">{t('home.lead')}</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="#regioes" class="btn border border-white/40 text-white hover:bg-white/10">{t('home.ctaRegions')}</a>
+          <a href={pagePath(lang, 'guide')} class="btn text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">{t('home.ctaGuide')}</a>
+        </div>
       </div>
+      <QuickQuote lang={lang} />
     </div>
   </section>
+  <div class="sea-stripe" aria-hidden="true"></div>
+
+  <PremiumServices lang={lang} />
 
   <section id="regioes" class="container-site scroll-mt-20 py-16 sm:py-20">
     <div class="max-w-2xl">
@@ -55,28 +61,10 @@ const colombia = getRegion('colombia');
     </ul>
   </section>
 
-  <section class="bg-sea-900 text-white">
-    <div class="container-site grid items-center gap-10 py-16 md:grid-cols-2 sm:py-20">
-      <div>
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-sun-300">{t('guide.badge')}</p>
-        <h2 class="mt-3 text-3xl font-semibold sm:text-4xl">{t('home.guideTitle')}</h2>
-        <p class="mt-4 text-lg leading-relaxed text-sea-100/85">{t('home.guideLead')}</p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href={pagePath(lang, 'guide')} class="btn-primary">{t('guide.inlineCta')}</a>
-          {wa && <a href={wa} target="_blank" rel="noopener" class="btn-whatsapp">{t('guide.ctaWhatsapp')}</a>}
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-3">
-        <img src="/images/blog/2021-01-comuna-13.jpg" alt="Comuna 13, Medellín" loading="lazy" class="aspect-[3/4] w-full rounded-2xl object-cover" />
-        <img src="/images/blog/2021-01-metrocable.jpg" alt="Metrocable, Medellín" loading="lazy" class="mt-10 aspect-[3/4] w-full rounded-2xl object-cover" />
-      </div>
-    </div>
-  </section>
-
   <section class="container-site py-16 sm:py-20">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <h2 class="text-3xl font-semibold sm:text-4xl">{t('home.latest')}</h2>
-      <a href={pagePath(lang, 'articles')} class="font-semibold text-sea-700 hover:underline">{t('list.allArticles')} →</a>
+      <a href={pagePath(lang, 'articles')} class="font-semibold text-sea-700 hover:underline">{t('list.allArticles')}</a>
     </div>
     <div class="mt-8"><PostGrid posts={latest} /></div>
   </section>
@@ -89,7 +77,7 @@ const colombia = getRegion('colombia');
             <h2 class="text-3xl font-semibold">{t('home.essentials')}</h2>
             <p class="mt-2 text-ink-soft">{t('home.essentialsLead')}</p>
           </div>
-          <a href={regionPath(lang, 'colombia')} class="font-semibold text-sea-700 hover:underline">{colombia.name[lang]} →</a>
+          <a href={regionPath(lang, 'colombia')} class="font-semibold text-sea-700 hover:underline">{colombia.name[lang]}</a>
         </div>
         <div class="mt-8"><PostGrid posts={essentials} /></div>
       </div>

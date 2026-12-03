@@ -35,9 +35,11 @@ Node ≥ 22.18 (os scripts em `scripts/*.ts` rodam com type stripping nativo).
 
 ## Rotas
 
-PT: `/`, `/caribe/` (+ `/caribe/san-andres/`, `/caribe/cartagena/`, `/caribe/santa-marta/`), `/medellin/`, `/eixo-cafeeiro/` (+ `pereira/`, `salento/`), `/bogota/`, `/cali/`, `/dicas-colombia/`, `/passeios/`, `/guia-turistico-medellin/`, `/contato/`, `/artigos/`, `/politica-de-privacidade/`, posts em `/<slug>/` (Medellín em `/medellin/<slug>/`).
+PT: `/`, `/caribe/` (+ `/caribe/san-andres/`, `/caribe/cartagena/`, `/caribe/santa-marta/`), `/medellin/`, `/eixo-cafeeiro/` (+ `pereira/`, `salento/`), `/bogota/`, `/cali/`, `/dicas-colombia/`, `/passeios/`, `/guia-turistico-medellin/`, `/traslado-aeroporto-medellin/`, `/concierge-medellin/`, `/contato/`, `/artigos/`, `/politica-de-privacidade/`, posts em `/<slug>/` (Medellín em `/medellin/<slug>/`).
 
-ES: mesmas páginas sob `/es/` (`/es/eje-cafetero/`, `/es/consejos-colombia/`, `/es/tours/`, `/es/contacto/`, `/es/articulos/`, `/es/politica-de-privacidad/`).
+ES: mesmas páginas sob `/es/` (`/es/eje-cafetero/`, `/es/consejos-colombia/`, `/es/tours/`, `/es/contacto/`, `/es/articulos/`, `/es/politica-de-privacidad/`, `/es/traslado-aeropuerto-medellin/`, `/es/concierge-medellin/`).
+
+API: `POST /api/reserva` (guia) e `POST /api/traslado` (traslado; recalcula preço no servidor e envia o `BookingRecord` pelo mesmo webhook/e-mail).
 
 ## Variáveis de ambiente (Vercel)
 
@@ -46,6 +48,15 @@ Veja `.env.example`. Mínimo para produção:
 - `PUBLIC_WHATSAPP_NUMBER` — sem ele o botão flutuante e os CTAs de WhatsApp não aparecem.
 - `RESERVA_WEBHOOK_URL` **ou** `RESEND_API_KEY` + `RESERVA_EMAIL_TO` — sem um destino o formulário responde com erro (de propósito, para não perder pedidos em silêncio).
 - IDs de afiliado (`PUBLIC_BOOKING_AID`, `PUBLIC_CIVITATIS_AID`, `PUBLIC_GYG_PARTNER_ID`, `PUBLIC_HOSTELWORLD_AFFILIATE`, URLs de seguro). Sem ID os links funcionam, mas não geram comissão.
+
+## Premium Medellín (traslado, guia, concierge)
+
+Sub-marca verde/dourada para os serviços pagos, visível em todo o site: faixa no topo, botão "Reservar traslado" no cabeçalho, cotação rápida na home, seção Premium na home, no hub de Medellín e em Passeios, e cartão fixo ao lado dos posts.
+
+- Parâmetros do traslado (preços por zona, margem, desconto de volta, adicional noturno, políticas): `src/data/transfer.ts`. **Os preços são simulados.**
+- Lógica (validação, preço, `BookingRecord`): `src/lib/transfer.ts`, usada no navegador e na API.
+- Enquanto `transferConfig.launched` for `false`, a página do traslado sai com `noindex` e aviso de beta.
+- Ideias, riscos legais e decisões em aberto: `docs/traslado-ideias.md`.
 
 ## Decisões da migração
 

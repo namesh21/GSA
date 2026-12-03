@@ -9,10 +9,10 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const wa = whatsappUrl(t('guide.whatsappMessage'));
 ---
-<aside class="not-prose overflow-hidden rounded-2xl bg-sea-900 text-white">
+<aside class="premium-surface not-prose overflow-hidden rounded-[1.75rem]">
   <div class="grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
     <div>
-      <p class="text-xs font-semibold uppercase tracking-[0.14em] text-sun-300">{t('guide.badge')}</p>
+      <p class="text-sm font-semibold text-gold">{t('guide.badge')}</p>
       <h2 class="mt-2 text-2xl font-semibold">{t('guide.inlineTitle')}</h2>
       <p class="mt-2 max-w-xl text-sea-100/85">{t('guide.inlineText')}</p>
     </div>
