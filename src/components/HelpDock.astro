@@ -1,0 +1,37 @@
+---
+/** Botão flutuante "Ajuda" nas páginas de Medellín e dos serviços: WhatsApp, serviços e 123. */
+import type { Lang } from '../i18n/ui';
+import { medellinUi } from '../i18n/medellin';
+import { pagePath } from '../data/routes';
+import { whatsappUrl } from '../lib/whatsapp';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const m = medellinUi[lang];
+const wa = whatsappUrl(m.helpChatMessage);
+---
+<details class="group fixed bottom-5 right-5 z-40 sm:bottom-6 sm:right-6" data-help-dock>
+  <summary class="ml-auto flex w-max cursor-pointer list-none items-center gap-2 rounded-full bg-ink py-3 pl-3 pr-4 text-sm font-semibold text-white shadow-lg shadow-black/25 [&::-webkit-details-marker]:hidden" data-event="help_dock">
+    <span class="grid size-7 place-items-center rounded-full bg-sol text-ink" aria-hidden="true">?</span>
+    <span class="group-open:hidden">{m.dock}</span>
+    <span class="hidden group-open:inline">{m.dockClose}</span>
+  </summary>
+  <div class="absolute bottom-16 right-0 w-[min(20rem,calc(100vw-2.5rem))] overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-ink/10">
+    <p class="bg-sol px-4 py-3 font-display font-semibold text-ink">{m.helpTitle}</p>
+    <ul class="divide-y divide-ink/10 text-sm">
+      {wa && <li><a href={wa} target="_blank" rel="noopener" class="flex items-center gap-3 px-4 py-3 font-semibold text-whatsapp hover:bg-sea-50" data-event="dock_whatsapp"><span aria-hidden="true">💬</span>{m.helpChat}</a></li>}
+      <li><a href={pagePath(lang, 'transfer')} class="flex items-center gap-3 px-4 py-3 hover:bg-sea-50" data-event="dock_transfer"><span aria-hidden="true">⚡</span>{m.helpTransfer}</a></li>
+      <li><a href={pagePath(lang, 'guide')} class="flex items-center gap-3 px-4 py-3 hover:bg-sea-50" data-event="dock_guide"><span aria-hidden="true">🧭</span>{m.helpGuide}</a></li>
+      <li><a href={pagePath(lang, 'concierge')} class="flex items-center gap-3 px-4 py-3 hover:bg-sea-50" data-event="dock_concierge"><span aria-hidden="true">🛎️</span>{m.helpConcierge}</a></li>
+      <li><a href="tel:123" class="flex items-center gap-3 px-4 py-3 font-semibold text-alert hover:bg-alert/5" data-event="dock_123"><span aria-hidden="true">🚨</span>{m.emergencyCall} · {m.emergencyTitle}</a></li>
+    </ul>
+  </div>
+</details>
+<script>
+  // fecha ao clicar fora ou com Esc
+  const dock = document.querySelector<HTMLDetailsElement>('[data-help-dock]');
+  if (dock) {
+    document.addEventListener('click', (e) => { if (dock.open && !dock.contains(e.target as Node)) dock.open = false; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dock.open) { dock.open = false; dock.querySelector('summary')?.focus(); } });
+  }
+</script>

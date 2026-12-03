@@ -1,0 +1,102 @@
+---
+/**
+ * Tela da operação: abre pelo link assinado que chega no e-mail/webhook da
+ * reserva. Escolhe o motorista e grava os trechos na agenda "Traslados".
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { verifyBooking, hasSecret } from '../../lib/ops/token';
+import { hasCalendar, upsertEvent } from '../../lib/ops/gcal';
+import { eventsFor, ddmmHhmm } from '../../lib/ops/pickups';
+import { zones } from '../../data/transfer';
+import { formatCOP } from '../../lib/transfer';
+
+export const prerender = false;
+
+const token = Astro.url.searchParams.get('t') ?? '';
+let tokenFromPost = '';
+let result: { ok: boolean; links: string[]; error?: string; clientMsg?: string; driverMsg?: string; driverPhone?: string } | undefined;
+
+let form: FormData | undefined;
+if (Astro.request.method === 'POST') {
+  form = await Astro.request.formData();
+  tokenFromPost = String(form.get('t') ?? '');
+}
+const booking = verifyBooking(tokenFromPost || token);
+
+if (booking && form) {
+  const a = {
+    driverName: String(form.get('driverName') ?? '').trim(),
+    driverPhone: String(form.get('driverPhone') ?? '').trim() || undefined,
+    vehicle: String(form.get('vehicle') ?? '').trim() || undefined,
+    note: String(form.get('note') ?? '').trim() || undefined,
+  };
+  if (!a.driverName) {
+    result = { ok: false, links: [], error: 'Informe o nome do motorista.' };
+  } else if (!hasCalendar()) {
+    result = { ok: false, links: [], error: 'Agenda não configurada: faltam GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_SERVICE_ACCOUNT_KEY e GOOGLE_CALENDAR_ID na Vercel.' };
+  } else {
+    try {
+      const saved = [];
+      for (const ev of eventsFor(booking, a)) saved.push(await upsertEvent(ev));
+      const when = booking.legs.map((l) => `${l.direction === 'airport_to_city' ? 'Chegada' : 'Saída'} ${ddmmHhmm(Date.parse(l.pickupAt))} (voo ${l.flightNumber})`).join(' e ');
+      result = {
+        ok: true,
+        links: saved.map((e) => e.htmlLink ?? '').filter(Boolean),
+        clientMsg: `Olá, ${booking.customer.name}! Seu traslado ${booking.id} está confirmado: ${when}. Motorista: ${a.driverName}${a.vehicle ? `, ${a.vehicle}` : ''}. Acompanhamos o seu voo; se ele atrasar, a busca se ajusta sozinha.`,
+        driverMsg: `Novo traslado ${booking.id}: ${when}. Cliente ${booking.customer.name}, ${booking.passengers} pax, ${booking.largeBags} malas. Detalhes na agenda Traslados.`,
+        driverPhone: a.driverPhone,
+      };
+    } catch (err) {
+      console.error('[confirmar]', err);
+      result = { ok: false, links: [], error: `Falha ao gravar na agenda: ${(err as Error).message.slice(0, 300)}` };
+    }
+  }
+}
+const wa = (phone: string, msg: string) => `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`;
+const zone = booking ? zones.find((z) => z.id === booking.zone)?.name.pt : '';
+---
+<BaseLayout lang="pt" title="Confirmar traslado" description="Uso interno da operação." alternates={{}} noindex>
+  <section class="container-site max-w-2xl py-12">
+    <p class="font-display text-sm font-semibold text-forest-800">Operação · Traslados</p>
+    {!hasSecret() && <p class="mt-6 rounded-xl bg-alert/10 p-4 text-alert">BOOKING_SECRET não configurado na Vercel.</p>}
+    {hasSecret() && !booking && <p class="mt-6 rounded-xl bg-alert/10 p-4 text-alert">Link inválido ou alterado. Use o link do e-mail da reserva.</p>}
+    {booking && (
+      <>
+        <h1 class="mt-2 text-3xl font-semibold">Reserva {booking.id}</h1>
+        <dl class="card mt-6 grid gap-x-6 gap-y-3 p-6 text-sm sm:grid-cols-2">
+          <div><dt class="text-ink-soft">Cliente</dt><dd class="font-semibold">{booking.customer.name}</dd></div>
+          <div><dt class="text-ink-soft">WhatsApp</dt><dd><a class="underline" href={wa(booking.customer.whatsapp, '')}>{booking.customer.whatsapp}</a></dd></div>
+          {booking.legs.map((l) => (
+            <div class="sm:col-span-2"><dt class="text-ink-soft">{l.direction === 'airport_to_city' ? 'Chegada (busca no MDE)' : 'Saída (busca na cidade)'}</dt><dd class="font-semibold">{ddmmHhmm(Date.parse(l.pickupAt))} · voo {l.flightNumber} · {formatCOP(l.fare)}</dd></div>
+          ))}
+          <div class="sm:col-span-2"><dt class="text-ink-soft">Endereço</dt><dd>{booking.destination} ({zone})</dd></div>
+          <div><dt class="text-ink-soft">Passageiros / malas / cadeirinhas</dt><dd>{booking.passengers} / {booking.largeBags} / {booking.childSeats}</dd></div>
+          <div><dt class="text-ink-soft">Preferência de motorista</dt><dd>{booking.driverPreference}</dd></div>
+          {booking.notes && <div class="sm:col-span-2"><dt class="text-ink-soft">Observações</dt><dd>{booking.notes}</dd></div>}
+        </dl>
+
+        {result?.ok ? (
+          <div class="premium-surface mt-6 rounded-2xl p-6">
+            <p class="font-display text-lg font-semibold">Gravado na agenda</p>
+            <p class="mt-2 text-sm text-white/80">O voo passa a ser acompanhado automaticamente. Mudanças de horário atualizam o evento e avisam a operação.</p>
+            <ul class="mt-4 space-y-1 text-sm">{result.links.map((l, i) => <li><a class="text-gold underline" href={l} target="_blank" rel="noopener">Abrir evento {i + 1} no Google Agenda</a></li>)}</ul>
+            <div class="mt-5 flex flex-wrap gap-3">
+              <a class="btn-primary" href={wa(booking.customer.whatsapp, result.clientMsg!)} target="_blank" rel="noopener">Avisar o cliente no WhatsApp</a>
+              {result.driverPhone && <a class="btn-premium" href={wa(result.driverPhone, result.driverMsg!)} target="_blank" rel="noopener">Avisar o motorista</a>}
+            </div>
+          </div>
+        ) : (
+          <form method="post" class="card mt-6 space-y-4 p-6">
+            <input type="hidden" name="t" value={tokenFromPost || token} />
+            {result?.error && <p class="rounded-xl bg-alert/10 p-3 text-sm text-alert">{result.error}</p>}
+            <label class="block text-sm font-semibold">Motorista<input name="driverName" required class="field mt-1" value={String(form?.get('driverName') ?? '')} /></label>
+            <label class="block text-sm font-semibold">WhatsApp do motorista (opcional)<input name="driverPhone" inputmode="tel" class="field mt-1" placeholder="+57 300 000 0000" /></label>
+            <label class="block text-sm font-semibold">Carro e placa (opcional)<input name="vehicle" class="field mt-1" placeholder="GAC Aion branco · ABC123" /></label>
+            <label class="block text-sm font-semibold">Nota para o motorista (opcional)<textarea name="note" rows="2" class="field mt-1"></textarea></label>
+            <button class="btn-primary w-full">Confirmar e gravar na agenda</button>
+          </form>
+        )}
+      </>
+    )}
+  </section>
+</BaseLayout>

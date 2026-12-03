@@ -7,6 +7,7 @@
 import type { APIRoute } from 'astro';
 import { inputFromForm, validate, buildRecord } from '../../lib/transfer';
 import { notify } from '../../lib/notify';
+import { signBooking } from '../../lib/ops/token';
 
 export const prerender = false;
 
@@ -16,6 +17,11 @@ const backTo = (request: Request, ok: boolean) => {
   return Response.redirect(to.href, 303);
 };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+const confirmUrl = (request: Request, record: Parameters<typeof signBooking>[0]) => {
+  const t = signBooking(record);
+  return t ? new URL(`/operacao/confirmar/?t=${t}`, request.url).href : 'configure BOOKING_SECRET para gerar o link de confirmação';
+};
 
 export const POST: APIRoute = async ({ request }) => {
   const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
@@ -38,7 +44,8 @@ export const POST: APIRoute = async ({ request }) => {
   const legs = record.legs.map((l) => `${l.direction === 'airport_to_city' ? 'MDE→cidade' : 'cidade→MDE'} ${l.flightNumber} ${l.pickupAt.slice(0, 16).replace('T', ' ')}`).join(' | ');
   const ok = await notify({
     subject: `Traslado ${record.id} — ${record.customer.name} — ${legs}`,
-    payload: { tipo: 'traslado', ...record },
+    // link assinado só para a operação: confirma o motorista e grava na agenda
+    payload: { tipo: 'traslado', confirmarUrl: confirmUrl(request, record), ...record },
     replyTo: record.customer.email,
   });
   if (!ok) {
