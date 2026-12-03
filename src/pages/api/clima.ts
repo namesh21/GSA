@@ -1,13 +1,13 @@
-/** Previsão de Medellín, em cache na CDN da Vercel por 30 min. */
+/** Previsão por cluster (?r=medellin), em cache na CDN da Vercel por 30 min. */
 import type { APIRoute } from 'astro';
 import { summarize } from '../../lib/weather';
+import { regionGuides } from '../../data/regionGuide';
 
 export const prerender = false;
 
-const LAT = 6.2442;
-const LON = -75.5812;
-
-export const GET: APIRoute = async () => {
+export const GET: APIRoute = async ({ url }) => {
+  const g = regionGuides[(url.searchParams.get('r') ?? 'medellin') as keyof typeof regionGuides] ?? regionGuides.medellin!;
+  const [LAT, LON] = [g.lat.toFixed(4), g.lon.toFixed(4)];
   try {
     const res = await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${LAT}&lon=${LON}`, {
       headers: { 'user-agent': 'GuiaSanAndres/1.0 https://www.guiasanandres.info' },

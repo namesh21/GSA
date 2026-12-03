@@ -1,25 +1,30 @@
 ---
-/** Painel "Medellín agora": tempo, avisos para o viajante e área de ajuda. */
+/** Painel "<lugar> agora": tempo, avisos para o viajante e área de ajuda. */
 import { getCollection } from 'astro:content';
 import type { Lang } from '../i18n/ui';
-import { medellinUi } from '../i18n/medellin';
-import MedellinWeather from './MedellinWeather.astro';
-import MedellinHelp from './MedellinHelp.astro';
+import { cityUi, fill } from '../i18n/city';
+import { regionGuides } from '../data/regionGuide';
+import type { RegionId } from '../data/regions';
+import CityWeather from './CityWeather.astro';
+import HelpPanel from './HelpPanel.astro';
 
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const m = medellinUi[lang];
+interface Props { lang: Lang; region: RegionId }
+const { lang, region } = Astro.props;
+const m = cityUi[lang];
+const place = regionGuides[region]?.place ?? '';
 const today = new Date(new Date().toISOString().slice(0, 10));
-const avisos = (await getCollection('avisos', (a) => a.data.lang === lang && a.data.region === 'medellin' && (!a.data.until || a.data.until >= today)))
-  .sort((a, b) => ({ alerta: 0, evento: 1, dica: 2 })[a.data.kind] - ({ alerta: 0, evento: 1, dica: 2 })[b.data.kind] || +b.data.date - +a.data.date);
+const order = { alerta: 0, evento: 1, dica: 2 } as const;
+const avisos = (await getCollection('avisos', (a) => a.data.lang === lang && a.data.region === region && (!a.data.until || a.data.until >= today)))
+  .sort((a, b) => order[a.data.kind] - order[b.data.kind] || +b.data.date - +a.data.date);
 const fmt = (d: Date) => d.toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'es-CO', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const kindClass = { alerta: 'bg-alert text-white', evento: 'bg-sea-600 text-white', dica: 'bg-sol text-ink' } as const;
 ---
 <section class="container-site py-14" aria-labelledby="now-title">
-  <h2 id="now-title" class="text-3xl font-semibold">{m.nowTitle}</h2>
+  <h2 id="now-title" class="text-3xl font-semibold">{fill(m.nowTitle, place)}</h2>
   <p class="mt-2 text-ink-soft">{m.nowLead}</p>
-  <div class="mt-8 grid gap-6 lg:grid-cols-[1fr_2fr]">
-    <MedellinWeather lang={lang} />
+  <div class="mt-8"><HelpPanel lang={lang} region={region} /></div>
+  <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_2fr]">
+    <CityWeather lang={lang} region={region} />
     <div class="card p-6">
       <h3 class="font-display text-lg font-semibold">{m.newsTitle}</h3>
       {avisos.length ? (
@@ -38,7 +43,6 @@ const kindClass = { alerta: 'bg-alert text-white', evento: 'bg-sea-600 text-whit
       ) : <p class="mt-4 text-sm text-ink-soft">{m.newsEmpty}</p>}
     </div>
   </div>
-  <div class="mt-6"><MedellinHelp lang={lang} /></div>
 </section>
 <script>
   // esconde avisos vencidos mesmo sem novo deploy

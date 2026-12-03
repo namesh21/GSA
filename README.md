@@ -58,6 +58,21 @@ Sub-marca verde/dourada para os serviços pagos, visível em todo o site: faixa 
 - Enquanto `transferConfig.launched` for `false`, a página do traslado sai com `noindex` e aviso de beta.
 - Ideias, riscos legais e decisões em aberto: `docs/traslado-ideias.md`.
 
+## Operação do traslado (agenda + voo)
+
+1. A reserva chega por webhook/e-mail com `confirmarUrl` (link assinado com `BOOKING_SECRET`).
+2. A operação abre o link, informa motorista/carro e o site grava cada trecho na agenda Google "Traslados" (conta de serviço: `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_KEY`, `GOOGLE_CALENDAR_ID`).
+3. Os motoristas assinam essa agenda no celular com notificação padrão de **2 h antes**.
+4. `GET /api/cron/voos/` (cabeçalho `Authorization: Bearer CRON_SECRET`, a cada 15 min via cron-job.org ou Vercel Cron no plano Pro) consulta o voo na AeroDataBox (`AERODATABOX_API_KEY`). Chegada atrasada/adiantada: o evento se move junto (e o aviso de 2 h também). Saída com decolagem alterada ou voo cancelado: o evento é marcado e a operação recebe alerta.
+
+## Clusters: guia básico, agora, embaixadas e tremores
+
+- `src/data/regionGuide.ts`: sobreviver / segurança / diversão + coordenadas de cada cluster.
+- `src/data/embassies.ts`: telefones com fonte oficial e data de conferência (revisar a cada 6 meses).
+- `src/content/avisos/{pt,es}/*.md`: avisos para o viajante por região, com `until` para expirar.
+- `/api/clima/?r=<região>` (MET Norway) e `/api/sismos/` (USGS), com cache na CDN.
+- `src/data/partners.ts`: guia de hostels e mapa "Onde encontrar" de charlesdesena.com.br, desligados (`enabled: false`) até a página abrir e aceitar ser embutida.
+
 ## Decisões da migração
 
 - **Spam**: o problema ia além do "Pramil". 50 links injetados (apostas, anabolizantes, farmácias, SEO de terceiros) foram removidos de 42 posts (PT e ES); 3 posts inteiros fora do tema (estoque de segurança, receitas de janta, chatbot) e 1 duplicado (`…-10-dicas-para-seu-roteiro-2`, cópia do post de idioma) não foram migrados e redirecionam para a home / post original.

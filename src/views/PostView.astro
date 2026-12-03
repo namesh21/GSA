@@ -5,8 +5,9 @@ import PostGrid from '../components/PostGrid.astro';
 import AffiliateBox from '../components/AffiliateBox.astro';
 import GuideCta from '../components/GuideCta.astro';
 import ServiceRail from '../components/ServiceRail.astro';
-import MedellinWeather from '../components/MedellinWeather.astro';
-import MedellinHelp from '../components/MedellinHelp.astro';
+import CityWeather from '../components/CityWeather.astro';
+import HelpPanel from '../components/HelpPanel.astro';
+import { regionGuides } from '../data/regionGuide';
 import { render } from 'astro:content';
 import { useTranslations, formatDate, readingTime } from '../i18n/utils';
 import { htmlLang } from '../i18n/ui';
@@ -89,9 +90,9 @@ const schema = [
         <div class="mt-14">
           {region === 'medellin' ? <GuideCta lang={lang} /> : <AffiliateBox lang={lang} region={region} city={city} />}
         </div>
-        {region === 'medellin' && <div class="mt-8"><MedellinHelp lang={lang} /></div>}
+        {regionGuides[region] && <div class="mt-8"><HelpPanel lang={lang} region={region} /></div>}
       </div>
-      <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">{region === 'medellin' && <MedellinWeather lang={lang} compact />}<ServiceRail lang={lang} /></aside>
+      <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">{regionGuides[region] && <CityWeather lang={lang} region={region} compact />}<ServiceRail lang={lang} /></aside>
       </div>
     </div>
   </article>

@@ -1,0 +1,50 @@
+---
+/** Área de apoio: falar com a equipe, contratar serviço (Medellín), 123 e embaixadas. */
+import type { Lang } from '../i18n/ui';
+import { cityUi, fill } from '../i18n/city';
+import { pagePath } from '../data/routes';
+import { whatsappUrl } from '../lib/whatsapp';
+import { regionGuides } from '../data/regionGuide';
+import { regionPath, type RegionId } from '../data/regions';
+
+interface Props { lang: Lang; region: RegionId }
+const { lang, region } = Astro.props;
+const m = cityUi[lang];
+const place = regionGuides[region]?.place ?? '';
+const wa = whatsappUrl(fill(m.helpChatMessage, place));
+const services = region === 'medellin' ? [
+  { href: pagePath(lang, 'transfer'), title: m.helpTransfer, text: m.helpTransferText, icon: '⚡', event: 'help_transfer' },
+  { href: pagePath(lang, 'guide'), title: m.helpGuide, text: m.helpGuideText, icon: '🧭', event: 'help_guide' },
+  { href: pagePath(lang, 'concierge'), title: m.helpConcierge, text: m.helpConciergeText, icon: '🛎️', event: 'help_concierge' },
+] : [];
+---
+<section id="ajuda" class="scroll-mt-28 overflow-hidden rounded-[1.75rem] border-2 border-sol bg-white" aria-labelledby="help-title">
+  <div class:list={['grid', services.length && 'lg:grid-cols-[1fr_1.4fr]']}>
+    <div class="bg-sol/90 p-6 sm:p-8">
+      <h2 id="help-title" class="font-display text-2xl font-semibold text-ink sm:text-3xl">{fill(m.helpTitle, place)}</h2>
+      <p class="mt-3 text-ink/80">{m.helpLead}</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        {wa && <a href={wa} target="_blank" rel="noopener" class="btn-whatsapp" data-event="help_whatsapp">{m.helpChat}</a>}
+        <a href="tel:123" class="btn rounded-full bg-alert px-5 py-3 font-semibold text-white" data-event="help_123">{m.emergencyCall}</a>
+        <a href={`${regionPath(lang, region)}#embaixadas`} class="btn rounded-full bg-white px-5 py-3 font-semibold text-ink ring-1 ring-ink/15">{m.embassiesTitle}</a>
+      </div>
+      {wa && <p class="mt-3 text-sm text-ink/70">{m.helpChatText}</p>}
+    </div>
+    {services.length > 0 && (
+      <div class="p-6 sm:p-8">
+        <ul class="grid gap-3 sm:grid-cols-3">
+          {services.map((s) => (
+            <li>
+              <a href={s.href} class="flex h-full flex-col rounded-2xl bg-forest-900 p-4 text-white hover:bg-forest-800" data-event={s.event}>
+                <span class="text-2xl" aria-hidden="true">{s.icon}</span>
+                <span class="mt-2 font-semibold text-gold">{s.title}</span>
+                <span class="mt-1 text-sm text-white/75">{s.text}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-4 rounded-2xl bg-alert/10 p-4 text-sm text-ink"><strong class="text-alert">{m.emergencyTitle}.</strong> {m.emergencyText}</p>
+      </div>
+    )}
+  </div>
+</section>

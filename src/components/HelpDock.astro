@@ -1,14 +1,14 @@
 ---
 /** Botão flutuante "Ajuda" nas páginas de Medellín e dos serviços: WhatsApp, serviços e 123. */
 import type { Lang } from '../i18n/ui';
-import { medellinUi } from '../i18n/medellin';
+import { cityUi, fill } from '../i18n/city';
 import { pagePath } from '../data/routes';
 import { whatsappUrl } from '../lib/whatsapp';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const m = medellinUi[lang];
-const wa = whatsappUrl(m.helpChatMessage);
+const m = cityUi[lang];
+const wa = whatsappUrl(fill(m.helpChatMessage, 'Medellín'));
 ---
 <details class="group fixed bottom-5 right-5 z-40 sm:bottom-6 sm:right-6" data-help-dock>
   <summary class="ml-auto flex w-max cursor-pointer list-none items-center gap-2 rounded-full bg-ink py-3 pl-3 pr-4 text-sm font-semibold text-white shadow-lg shadow-black/25 [&::-webkit-details-marker]:hidden" data-event="help_dock">
@@ -17,7 +17,7 @@ const wa = whatsappUrl(m.helpChatMessage);
     <span class="hidden group-open:inline">{m.dockClose}</span>
   </summary>
   <div class="absolute bottom-16 right-0 w-[min(20rem,calc(100vw-2.5rem))] overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-ink/10">
-    <p class="bg-sol px-4 py-3 font-display font-semibold text-ink">{m.helpTitle}</p>
+    <p class="bg-sol px-4 py-3 font-display font-semibold text-ink">{fill(m.helpTitle, 'Medellín')}</p>
     <ul class="divide-y divide-ink/10 text-sm">
       {wa && <li><a href={wa} target="_blank" rel="noopener" class="flex items-center gap-3 px-4 py-3 font-semibold text-whatsapp hover:bg-sea-50" data-event="dock_whatsapp"><span aria-hidden="true">💬</span>{m.helpChat}</a></li>}
       <li><a href={pagePath(lang, 'transfer')} class="flex items-center gap-3 px-4 py-3 hover:bg-sea-50" data-event="dock_transfer"><span aria-hidden="true">⚡</span>{m.helpTransfer}</a></li>

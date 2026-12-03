@@ -5,7 +5,10 @@ import PostGrid from '../components/PostGrid.astro';
 import AffiliateBox from '../components/AffiliateBox.astro';
 import GuideCta from '../components/GuideCta.astro';
 import PremiumServices from '../components/PremiumServices.astro';
-import MedellinNow from '../components/MedellinNow.astro';
+import RegionNow from '../components/RegionNow.astro';
+import SurvivalGuide from '../components/SurvivalGuide.astro';
+import PartnerTools from '../components/PartnerTools.astro';
+import { regionGuides } from '../data/regionGuide';
 import { getCollection, render } from 'astro:content';
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
@@ -46,8 +49,10 @@ const schema = [
     {region === 'medellin' && <div class="mt-8"><a href={pagePath(lang, 'guide')} class="btn-primary">{t('guide.inlineCta')}</a></div>}
   </HubHero>
 
-  {region === 'medellin' && <MedellinNow lang={lang} />}
+  {regionGuides[region] && <RegionNow lang={lang} region={region} />}
   {region === 'medellin' && <PremiumServices lang={lang} />}
+  {regionGuides[region] && <SurvivalGuide lang={lang} region={region} />}
+  <PartnerTools lang={lang} region={region} />
 
   {Pillar && (
     <section class="container-site py-14">
