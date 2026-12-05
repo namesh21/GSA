@@ -128,3 +128,7 @@
   display: block;
   overflow-x: auto;
 }
+
+/* Widget de parceiro: página de reserva aberta dentro do modal (?embed=1) */
+html.embed body > header, html.embed body > footer, html.embed [data-help-dock], html.embed [data-hide-embed], html.embed .sea-stripe { display: none !important; }
+html.embed footer { margin-top: 0; }

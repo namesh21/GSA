@@ -4,7 +4,7 @@ import HubHero from '../components/HubHero.astro';
 import PostGrid from '../components/PostGrid.astro';
 import AffiliateBox from '../components/AffiliateBox.astro';
 import GuideCta from '../components/GuideCta.astro';
-import PremiumServices from '../components/PremiumServices.astro';
+import PartnerTransfer from '../components/PartnerTransfer.astro';
 import RegionNow from '../components/RegionNow.astro';
 import SurvivalGuide from '../components/SurvivalGuide.astro';
 import PartnerTools from '../components/PartnerTools.astro';
@@ -50,9 +50,9 @@ const schema = [
   </HubHero>
 
   {regionGuides[region] && <RegionNow lang={lang} region={region} />}
-  {region === 'medellin' && <PremiumServices lang={lang} />}
   {regionGuides[region] && <SurvivalGuide lang={lang} region={region} />}
   <PartnerTools lang={lang} region={region} />
+  {region === 'medellin' && <section class="container-site pt-10"><PartnerTransfer lang={lang} /></section>}
 
   {Pillar && (
     <section class="container-site py-14">

@@ -15,9 +15,7 @@ const sp = supportUi[lang];
 const place = regionGuides[region]?.place ?? '';
 const wa = whatsappUrl(fill(m.helpChatMessage, place));
 const services = region === 'medellin' ? [
-  { href: pagePath(lang, 'transfer'), title: m.helpTransfer, text: m.helpTransferText, icon: '⚡', event: 'help_transfer' },
   { href: pagePath(lang, 'guide'), title: m.helpGuide, text: m.helpGuideText, icon: '🧭', event: 'help_guide' },
-  { href: pagePath(lang, 'concierge'), title: m.helpConcierge, text: m.helpConciergeText, icon: '🛎️', event: 'help_concierge' },
 ] : [];
 ---
 <section id="ajuda" class="scroll-mt-28 overflow-hidden rounded-[1.75rem] border-2 border-sol bg-white" aria-labelledby="help-title">

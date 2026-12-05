@@ -40,9 +40,7 @@ const i18n = {
       <ul class="divide-y divide-ink/10 text-sm">
         {wa && <li><a href={wa} target="_blank" rel="noopener" class="flex items-center gap-3 px-4 py-3 font-semibold text-whatsapp hover:bg-sea-50" data-event="dock_whatsapp"><span aria-hidden="true">📱</span>{s.chatWhatsapp}</a></li>}
         <li><a href={pagePath(lang, 'emergency')} class="flex items-center gap-3 px-4 py-3 font-semibold text-alert hover:bg-alert/5" data-event="dock_emergency_page"><span aria-hidden="true">🚨</span>{s.emergencyTitle}</a></li>
-        <li><a href={pagePath(lang, 'transfer')} class="flex items-center gap-3 px-4 py-3 hover:bg-sea-50" data-event="dock_transfer"><span aria-hidden="true">⚡</span>{m.helpTransfer}</a></li>
         <li><a href={pagePath(lang, 'guide')} class="flex items-center gap-3 px-4 py-3 hover:bg-sea-50" data-event="dock_guide"><span aria-hidden="true">🧭</span>{m.helpGuide}</a></li>
-        <li><a href={pagePath(lang, 'concierge')} class="flex items-center gap-3 px-4 py-3 hover:bg-sea-50" data-event="dock_concierge"><span aria-hidden="true">🛎️</span>{m.helpConcierge}</a></li>
       </ul>
       <p class="border-t border-ink/10 px-4 py-3 text-xs leading-relaxed text-ink-soft">{s.mission}</p>
     </div>

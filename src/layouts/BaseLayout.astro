@@ -85,6 +85,7 @@ const schemas = [orgSchema, ...(schema ? (Array.isArray(schema) ? schema : [sche
     />
     {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
     <Tracking />
+    <script is:inline>if(/[?&]embed=1\b/.test(location.search)&&window.self!==window.top){document.documentElement.classList.add('embed');var b=document.createElement('base');b.target='_top';document.head.appendChild(b);}</script>
   </head>
   <body class="flex min-h-screen flex-col">
     <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow">

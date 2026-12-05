@@ -1,7 +1,5 @@
 ---
 import Logo from './Logo.astro';
-import PremiumBar from './PremiumBar.astro';
-import { premiumUi } from '../i18n/premium';
 import { useTranslations, localePath } from '../i18n/utils';
 import { languages, htmlLang, type Lang } from '../i18n/ui';
 import { hubRegions, citiesOf, regionPath, cityPath } from '../data/regions';
@@ -14,7 +12,6 @@ const { lang, alternates } = Astro.props;
 const t = useTranslations(lang);
 const others = (Object.keys(languages) as Lang[]).filter((l) => l !== lang).map((l) => ({ lang: l, href: alternates[l] ?? localePath(l, '/') }));
 const current = Astro.url.pathname;
-const pr = premiumUi[lang];
 const sos = supportUi[lang];
 
 const nav = hubRegions.map((r) => ({
@@ -30,7 +27,6 @@ const homes = ['/', '/es/', '/en/'];
 const isActive = (href: string) => !homes.includes(href) && current.startsWith(href);
 ---
 
-<PremiumBar lang={lang} />
 <header class="sticky top-0 z-40 bg-sand-50/92 backdrop-blur supports-[backdrop-filter]:bg-sand-50/80">
   <div class="container-site flex h-16 items-center justify-between gap-4">
     <a href={pagePath(lang, 'home')} class="shrink-0" aria-label={t('nav.home')}>
@@ -63,7 +59,6 @@ const isActive = (href: string) => !homes.includes(href) && current.startsWith(h
     <div class="flex items-center gap-2">
       <a href="tel:123" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-alert px-3 py-1.5 text-sm font-semibold text-white" aria-label={`${sos.sosCall} (${sos.sos})`} data-event="header_123"><span aria-hidden="true">🚨</span>123</a>
       <a href={pagePath(lang, 'emergency')} class="hidden whitespace-nowrap text-sm font-semibold text-alert underline-offset-4 hover:underline 2xl:inline">{sos.sos}</a>
-      <a href={pagePath(lang, 'transfer')} class="btn-primary hidden whitespace-nowrap px-4 py-2 sm:inline-flex" data-event="header_transfer">{pr.bookTransfer}</a>
       {others.map((o) => (
         <a href={o.href} hreflang={htmlLang[o.lang]} lang={htmlLang[o.lang]} class="hidden rounded-full border border-ink/15 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide hover:border-ink/40 sm:inline-block" aria-label={`${t('a11y.langSwitch')}: ${languages[o.lang]}`}>
           {o.lang}
@@ -74,7 +69,7 @@ const isActive = (href: string) => !homes.includes(href) && current.startsWith(h
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="group-open/menu:hidden"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="hidden group-open/menu:block"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
         </summary>
-        <nav aria-label={t('a11y.mainNav')} class="fixed inset-x-0 top-[4.4rem] max-h-[calc(100dvh-4.4rem)] overflow-y-auto border-b border-ink/10 bg-sand-50 px-4 pb-8 pt-2 shadow-xl">
+        <nav aria-label={t('a11y.mainNav')} class="fixed inset-x-0 top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-ink/10 bg-sand-50 px-4 pb-8 pt-2 shadow-xl">
           <ul class="divide-y divide-ink/8 text-base font-medium">
             <li><a href={pagePath(lang, 'home')} class="block py-3">{t('nav.home')}</a></li>
             {nav.map((item) => (
@@ -93,15 +88,6 @@ const isActive = (href: string) => !homes.includes(href) && current.startsWith(h
               {others.map((o) => <a href={o.href} hreflang={htmlLang[o.lang]} lang={htmlLang[o.lang]} class="rounded-full bg-white px-3 py-1.5 text-sm ring-1 ring-ink/10">{languages[o.lang]}</a>)}
             </li>
           </ul>
-          <div class="premium-surface mt-4 rounded-2xl p-5">
-            <p class="font-display text-base font-semibold text-gold">{pr.name}</p>
-            <ul class="mt-3 space-y-2 text-white/90">
-              <li><a href={pagePath(lang, 'transfer')}>{pr.transferTitle}</a></li>
-              <li><a href={pagePath(lang, 'guide')}>{pr.guideTitle}</a></li>
-              <li><a href={pagePath(lang, 'concierge')}>{pr.conciergeTitle}</a></li>
-            </ul>
-            <a href={pagePath(lang, 'transfer')} class="btn-primary mt-4 w-full">{pr.bookTransfer}</a>
-          </div>
         </nav>
       </details>
     </div>
