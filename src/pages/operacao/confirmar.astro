@@ -33,7 +33,7 @@ if (booking && form) {
   if (!a.driverName) {
     result = { ok: false, links: [], error: 'Informe o nome do motorista.' };
   } else if (!hasCalendar()) {
-    result = { ok: false, links: [], error: 'Agenda não configurada: faltam GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_SERVICE_ACCOUNT_KEY e GOOGLE_CALENDAR_ID na Vercel.' };
+    result = { ok: false, links: [], error: 'Agenda não configurada: faltam GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_SERVICE_ACCOUNT_KEY e GOOGLE_CALENDAR_ID na Cloudflare.' };
   } else {
     try {
       const saved = [];
@@ -58,7 +58,7 @@ const zone = booking ? zones.find((z) => z.id === booking.zone)?.name.pt : '';
 <BaseLayout lang="pt" title="Confirmar traslado" description="Uso interno da operação." alternates={{}} noindex>
   <section class="container-site max-w-2xl py-12">
     <p class="font-display text-sm font-semibold text-forest-800">Operação · Traslados</p>
-    {!hasSecret() && <p class="mt-6 rounded-xl bg-alert/10 p-4 text-alert">BOOKING_SECRET não configurado na Vercel.</p>}
+    {!hasSecret() && <p class="mt-6 rounded-xl bg-alert/10 p-4 text-alert">BOOKING_SECRET não configurado na Cloudflare.</p>}
     {hasSecret() && !booking && <p class="mt-6 rounded-xl bg-alert/10 p-4 text-alert">Link inválido ou alterado. Use o link do e-mail da reserva.</p>}
     {booking && (
       <>

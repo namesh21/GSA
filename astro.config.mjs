@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import vercel from '@astrojs/vercel';
+import cloudflare from '@astrojs/cloudflare';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
@@ -10,7 +10,10 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   output: 'static',
-  adapter: vercel(),
+  session: false,
+  adapter: cloudflare({
+    imageService: 'passthrough',
+  }),
   i18n: {
     defaultLocale: 'pt',
     locales: ['pt', 'es', 'en'],

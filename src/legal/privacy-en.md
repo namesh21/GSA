@@ -6,7 +6,7 @@ Your privacy matters to us. This policy explains what data **Guia San Andrés** 
 - **Airport transfer**: route, address, type of accommodation, dates, flight number, passengers and driver preference, used to arrange the service. If you tick the concierge option, we record the date, time and purpose of that consent before sending any message.
 - **24/7 assistant**: the messages you type in the chat are processed by Anthropic (the AI provider) to generate the reply. If you leave your name and WhatsApp number, the conversation goes to our team to follow up on your request. Don’t send passwords or card details.
 - **WhatsApp**: if you contact us on WhatsApp, the conversation is also subject to WhatsApp/Meta's privacy policy.
-- **Browsing data**: the site's hosting provider (Vercel) logs technical data such as IP address and browser, for security and aggregated statistics.
+- **Browsing data**: the site's hosting provider (Cloudflare) logs technical data such as IP address and browser, for security and aggregated statistics.
 - **Google Analytics**: we measure visits and the most-read pages with Google Analytics, which uses cookies and browser identifiers. The reports we see are aggregated and do not identify you.
 
 We do not sell or share your personal data with third parties, except with the services strictly needed to deliver your message (for example, the email provider) or when required by law.

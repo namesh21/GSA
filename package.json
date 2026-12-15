@@ -13,13 +13,15 @@
     "check": "astro check",
     "migrate": "NODE_USE_ENV_PROXY=1 node scripts/migrate-wp.ts",
     "check:redirects": "node scripts/check-redirects.ts",
+    "cf-typegen": "wrangler types --include-runtime=false",
+    "deploy": "astro build && wrangler deploy",
     "qa": "astro check && astro build && node scripts/check-redirects.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
     "@astrojs/check": "^0.9.12",
+    "@astrojs/cloudflare": "^14.4.11",
     "@astrojs/sitemap": "^3.7.7",
-    "@astrojs/vercel": "^12.0.0",
     "astro": "^7.4.14",
     "typescript": "^6.0.3",
     "zod": "^4.6.7"
@@ -31,6 +33,7 @@
     "@types/turndown": "^5.0.6",
     "cheerio": "^1.2.0",
     "tailwindcss": "^4.3.5",
-    "turndown": "^7.2.5"
+    "turndown": "^7.2.5",
+    "wrangler": "^4.173.1"
   }
 }

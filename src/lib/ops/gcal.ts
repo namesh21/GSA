@@ -5,11 +5,12 @@
  * pelas notificações padrão da agenda no celular.
  */
 import { createSign } from 'node:crypto';
+import { getServerEnv } from '../env';
 
 const env = () => ({
-  email: import.meta.env.GOOGLE_SERVICE_ACCOUNT_EMAIL as string | undefined,
-  key: (import.meta.env.GOOGLE_SERVICE_ACCOUNT_KEY as string | undefined)?.replace(/\\n/g, '\n'),
-  calendarId: import.meta.env.GOOGLE_CALENDAR_ID as string | undefined,
+  email: getServerEnv('GOOGLE_SERVICE_ACCOUNT_EMAIL'),
+  key: getServerEnv('GOOGLE_SERVICE_ACCOUNT_KEY')?.replace(/\\n/g, '\n'),
+  calendarId: getServerEnv('GOOGLE_CALENDAR_ID'),
 });
 
 export const hasCalendar = () => {

@@ -1,8 +1,8 @@
-# guiasanandres.info — Astro + Vercel
+# guiasanandres.info — Astro + Cloudflare Workers
 
 Reconstrução do antigo WordPress do Guia San Andrés como portal trilíngue (PT-BR em `/`, ES-CO em `/es/`, EN em `/en/`) sobre as cinco regiões turísticas da Colômbia. Especificação: pasta **"Guia San Andrés & Colômbia — Hub do Projeto"** no Drive (handoff + planilha de redirects/GSC).
 
-> Na Vercel, importe este repositório com o preset **Astro** (root directory padrão).
+> Na Cloudflare, este projeto usa **Cloudflare Workers com Static Assets** (`wrangler.jsonc` + `@astrojs/cloudflare`). Deploy manual via `npm run deploy` ou contínuo via **Workers Builds** conectado ao GitHub.
 
 ## Comandos
 
@@ -29,7 +29,7 @@ Node ≥ 22.18 (os scripts em `scripts/*.ts` rodam com type stripping nativo).
 | `src/components/PostCard.astro` | card 16:9 com fallback de imagem por região, tag e data no locale |
 | `src/pages/api/reserva.ts` | endpoint serverless do formulário (webhook e/ou e-mail via Resend) |
 | `src/data/tracking.ts` + `src/components/Tracking.astro` | tags herdadas do WP: Google tag `GT-M6X9ZQG` (GA4), AdSense `ca-pub-3499825448599461`, verificações Google/Bing/Yandex; `public/ads.txt` |
-| `vercel.json` | 301s legados (AMP, categorias, Medellín), `trailingSlash` e headers |
+| `wrangler.jsonc` + `src/middleware.ts` + `public/_headers` | configuração do Cloudflare Worker, 301s legados (AMP, categorias, Medellín) e headers de cache/segurança |
 | `scripts/migrate-wp.ts` | migração WP → Markdown com sanitização de spam |
 | `scripts/check-redirects.ts` | simula os 301 para 189 URLs legadas + varre links internos quebrados; `--live <url>` confere em produção |
 | `scripts/sanitize-report.txt` | relatório de cada link de spam removido |
@@ -44,7 +44,7 @@ API: `POST /api/reserva` (guia) e `POST /api/traslado` (traslado; recalcula pre�
 
 EN: `/en/` (`/en/caribbean/`, `/en/medellin/`, `/en/coffee-region/`, `/en/bogota/`, `/en/cali/`, `/en/colombia-tips/`, `/en/tours/`, `/en/medellin-tour-guide/`, `/en/contact/`, `/en/articles/`, `/en/privacy-policy/`, `/en/medellin-airport-transfer/`, `/en/concierge-medellin/`, `/en/emergency/`).
 
-## Variáveis de ambiente (Vercel)
+## Variáveis de ambiente (Cloudflare Workers)
 
 Veja `.env.example`. Mínimo para produção:
 
@@ -88,7 +88,7 @@ Sub-marca verde/dourada para os serviços pagos, visível em todo o site: faixa 
 
 1. Revisar textos da landing (`src/data/guide.ts`): passeios, durações e FAQ foram escritos a partir dos posts; preços estão "sob consulta".
 2. Preencher as variáveis de ambiente acima.
-3. Apontar o domínio na Vercel, rodar `node scripts/check-redirects.ts --live https://www.guiasanandres.info` e enviar `sitemap-index.xml` no Search Console.
+3. Conectar o domínio na Cloudflare, rodar `node scripts/check-redirects.ts --live https://www.guiasanandres.info` e enviar `sitemap-index.xml` no Search Console.
 
 ## Apoio 24h: emergência, contatos oficiais e assistente
 

@@ -3,6 +3,8 @@
  * configurados: RESERVA_WEBHOOK_URL (JSON) e/ou e-mail via Resend.
  * Retorna false se nenhum destino estiver configurado ou se algum falhar.
  */
+import { getServerEnv } from './env';
+
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 function flatten(obj: unknown, prefix = ''): [string, string][] {
@@ -12,9 +14,9 @@ function flatten(obj: unknown, prefix = ''): [string, string][] {
 }
 
 export async function notify(opts: { subject: string; payload: Record<string, unknown>; replyTo?: string }): Promise<boolean> {
-  const webhook = import.meta.env.RESERVA_WEBHOOK_URL;
-  const resendKey = import.meta.env.RESEND_API_KEY;
-  const emailTo = import.meta.env.RESERVA_EMAIL_TO;
+  const webhook = getServerEnv('RESERVA_WEBHOOK_URL');
+  const resendKey = getServerEnv('RESEND_API_KEY');
+  const emailTo = getServerEnv('RESERVA_EMAIL_TO');
   if (!webhook && !(resendKey && emailTo)) {
     console.error('[notify] nenhum destino configurado (RESERVA_WEBHOOK_URL ou RESEND_API_KEY + RESERVA_EMAIL_TO)');
     return false;
@@ -33,7 +35,7 @@ export async function notify(opts: { subject: string; payload: Record<string, un
           method: 'POST',
           headers: { authorization: `Bearer ${resendKey}`, 'content-type': 'application/json' },
           body: JSON.stringify({
-            from: import.meta.env.RESERVA_EMAIL_FROM || 'Guia San Andrés <onboarding@resend.dev>',
+            from: getServerEnv('RESERVA_EMAIL_FROM') || 'Guia San Andrés <onboarding@resend.dev>',
             to: emailTo.split(',').map((s: string) => s.trim()),
             ...(opts.replyTo ? { reply_to: opts.replyTo } : {}),
             subject: opts.subject,

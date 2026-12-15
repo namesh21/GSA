@@ -8,6 +8,7 @@ import type { APIRoute } from 'astro';
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { notify } from '../../lib/notify';
+import { getServerEnv } from '../../lib/env';
 import { buildSystemPrompt } from '../../lib/assistant/knowledge';
 import { triage, emergencyPattern, type Triage } from '../../lib/assistant/schema';
 
@@ -79,7 +80,7 @@ let client: Anthropic | null = null;
 let systemPrompt: string | null = null;
 
 async function ask(messages: Msg[], ctx: string): Promise<Triage | null> {
-  client ??= new Anthropic({ apiKey: import.meta.env.ANTHROPIC_API_KEY ?? process.env.ANTHROPIC_API_KEY, maxRetries: 2, timeout: 45_000 });
+  client ??= new Anthropic({ apiKey: getServerEnv('ANTHROPIC_API_KEY'), maxRetries: 2, timeout: 45_000 });
   systemPrompt ??= buildSystemPrompt();
   const res = await client.beta.messages.parse({
     model: MODEL,
@@ -107,7 +108,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (!messages) return json({ ok: false, error: 'invalid' }, 422);
 
   let ip = 'unknown';
-  try { ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || clientAddress; } catch { /* prerender */ }
+  try { ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || clientAddress; } catch { /* prerender */ }
   if (limited(ip)) return json({ ok: false, error: 'rate_limited' }, 429);
 
   const contact = body.contact?.whatsapp && validPhone(body.contact.whatsapp)
@@ -115,7 +116,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     : undefined;
   const lastUser = messages.at(-1)!.content;
   const emergency = emergencyPattern.test(lastUser);
-  const hasKey = Boolean(import.meta.env.ANTHROPIC_API_KEY ?? process.env.ANTHROPIC_API_KEY);
+  const hasKey = Boolean(getServerEnv('ANTHROPIC_API_KEY'));
 
   let result: Triage;
   let mode: 'ai' | 'offline' | 'fallback' = 'ai';

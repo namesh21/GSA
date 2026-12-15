@@ -4,10 +4,11 @@
  * só quem recebeu o e-mail/webhook da operação consegue confirmar.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { getServerEnv } from '../env';
 import type { BookingRecord } from '../transfer';
 
 const b64 = (b: Buffer | string) => Buffer.from(b).toString('base64url');
-const secret = () => import.meta.env.BOOKING_SECRET as string | undefined;
+const secret = () => getServerEnv('BOOKING_SECRET');
 
 export const hasSecret = () => (secret() ?? '').length >= 16;
 

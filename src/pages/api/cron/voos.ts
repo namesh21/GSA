@@ -9,6 +9,7 @@ import { hasCalendar, listTransferEvents, patchEvent } from '../../../lib/ops/gc
 import { fetchFlight, hasFlightApi } from '../../../lib/ops/flights';
 import { shouldCheck, syncEvent } from '../../../lib/ops/pickups';
 import { notify } from '../../../lib/notify';
+import { getServerEnv } from '../../../lib/env';
 import { transferConfig as cfg } from '../../../data/transfer';
 
 export const prerender = false;
@@ -16,7 +17,7 @@ export const prerender = false;
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 export const GET: APIRoute = async ({ request }) => {
-  const secret = import.meta.env.CRON_SECRET as string | undefined;
+  const secret = getServerEnv('CRON_SECRET');
   if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) return json({ ok: false, error: 'unauthorized' }, 401);
   if (!hasCalendar() || !hasFlightApi()) return json({ ok: false, error: 'not_configured', calendar: hasCalendar(), flights: hasFlightApi() }, 503);
 

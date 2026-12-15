@@ -2,6 +2,8 @@
  * Status de voo via AeroDataBox (RapidAPI ou api.market).
  * Docs: https://doc.aerodatabox.com — endpoint "Flight status (by number)".
  */
+import { getServerEnv } from '../env';
+
 export interface FlightStatus {
   status: string; // Expected, Delayed, EnRoute, Arrived, Departed, Canceled, Diverted, Unknown...
   /** melhor estimativa do horário no MDE (pouso para chegadas, decolagem para saídas), em ms */
@@ -20,7 +22,7 @@ interface Movement {
 }
 interface AdbFlight { status?: string; departure?: Movement; arrival?: Movement }
 
-export const hasFlightApi = () => Boolean(import.meta.env.AERODATABOX_API_KEY);
+export const hasFlightApi = () => Boolean(getServerEnv('AERODATABOX_API_KEY'));
 
 /** "2027-01-15 18:30Z" → ms */
 const parseUtc = (s?: string) => (s ? Date.parse(s.replace(' ', 'T')) : NaN);
@@ -43,11 +45,12 @@ export function pickStatus(flights: AdbFlight[], airport: string, role: 'arrival
 }
 
 export async function fetchFlight(flightNumber: string, localDate: string, airport: string, role: 'arrival' | 'departure'): Promise<FlightStatus | undefined> {
-  const host = (import.meta.env.AERODATABOX_HOST as string | undefined) || 'aerodatabox.p.rapidapi.com';
+  const host = getServerEnv('AERODATABOX_HOST') || 'aerodatabox.p.rapidapi.com';
+  const apiKey = getServerEnv('AERODATABOX_API_KEY') ?? '';
   const num = flightNumber.replace(/\s+/g, '').toUpperCase();
   const url = `https://${host}/flights/number/${encodeURIComponent(num)}/${localDate}?dateLocalRole=Both&withAircraftImage=false&withLocation=false`;
   const res = await fetch(url, {
-    headers: { 'x-rapidapi-key': import.meta.env.AERODATABOX_API_KEY as string, 'x-rapidapi-host': host, 'x-api-market-key': import.meta.env.AERODATABOX_API_KEY as string },
+    headers: { 'x-rapidapi-key': apiKey, 'x-rapidapi-host': host, 'x-api-market-key': apiKey },
   });
   if (res.status === 204 || res.status === 404) return undefined;
   if (!res.ok) throw new Error(`aerodatabox ${res.status}: ${await res.text()}`);

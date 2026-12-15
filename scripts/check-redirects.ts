@@ -1,8 +1,8 @@
 /**
  * QA de migração:
- *  1. Simula os redirects do vercel.json para todas as URLs legadas (posts,
- *     versões /amp/, categorias e as URLs do Search Console) e garante que
- *     cada uma termina numa página que existe no build, em no máximo 1 salto.
+ *  1. Simula os redirects do middleware (src/lib/redirects.ts) para todas as URLs
+ *     legadas (posts, versões /amp/, categorias e as URLs do Search Console) e
+ *     garante que cada uma termina numa página que existe no build, em no máximo 1 salto.
  *  2. Varre o HTML gerado procurando links internos quebrados.
  *
  *   npm run build && node scripts/check-redirects.ts
@@ -11,48 +11,19 @@
 import { readFile, readdir, access } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { matchRedirect } from '../src/lib/redirects.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const STATIC = path.join(ROOT, '.vercel/output/static');
+const STATIC = path.join(ROOT, 'dist/client');
 const liveIdx = process.argv.indexOf('--live');
 const LIVE = liveIdx > -1 ? process.argv[liveIdx + 1]?.replace(/\/$/, '') : undefined;
 
-interface Redirect { source: string; destination: string }
-const vercel = JSON.parse(await readFile(path.join(ROOT, 'vercel.json'), 'utf8')) as { redirects: Redirect[] };
 const legacy = JSON.parse(await readFile(path.join(ROOT, 'src/data/legacy-posts.json'), 'utf8')) as {
   posts: { legacy: string; url: string }[];
   excluded: { slug: string; to: string }[];
 };
 
-function compile(source: string): RegExp {
-  let re = '';
-  for (let i = 0; i < source.length; ) {
-    const m = source.slice(i).match(/^:([a-zA-Z_]\w*)(\([^)]*\))?(\*)?/);
-    if (m) {
-      const [, name, group, star] = m;
-      if (star) re += `(?<${name}>.*?)`;
-      else re += `(?<${name}>${group ? group.slice(1, -1) : '[^/]+'})`;
-      i += m[0].length;
-    } else {
-      re += source[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      i++;
-    }
-  }
-  // /:path*/amp/ deve casar também com /amp/ na raiz
-  return new RegExp(`^${re.replace('(?<path>.*?)/', '(?<path>.*?)/?')}$`);
-}
-const rules = vercel.redirects.map((r) => ({ ...r, re: compile(r.source) }));
-
-function applyOnce(p: string): string | undefined {
-  for (const r of rules) {
-    const m = p.match(r.re);
-    if (!m) continue;
-    let dest = r.destination;
-    for (const [k, v] of Object.entries(m.groups ?? {})) dest = dest.replace(`:${k}*`, v ?? '').replace(`:${k}`, v ?? '');
-    return dest.replace(/\/{2,}/g, '/');
-  }
-  return undefined;
-}
+const applyOnce = matchRedirect;
 
 async function existsInBuild(p: string) {
   const file = p.endsWith('/') ? path.join(STATIC, p, 'index.html') : path.join(STATIC, p);
