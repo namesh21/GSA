@@ -29,7 +29,7 @@ Node ≥ 22.18 (os scripts em `scripts/*.ts` rodam com type stripping nativo).
 | `src/components/PostCard.astro` | card 16:9 com fallback de imagem por região, tag e data no locale |
 | `src/pages/api/reserva.ts` | endpoint serverless do formulário (webhook e/ou e-mail via Resend) |
 | `src/data/tracking.ts` + `src/components/Tracking.astro` | tags herdadas do WP: Google tag `GT-M6X9ZQG` (GA4), AdSense `ca-pub-3499825448599461`, verificações Google/Bing/Yandex; `public/ads.txt` |
-| `wrangler.jsonc` + `src/middleware.ts` + `public/_headers` | configuração do Cloudflare Worker, 301s legados (AMP, categorias, Medellín) e headers de cache/segurança |
+| `wrangler.jsonc` + `src/worker.ts` + `public/_headers` | configuração do Cloudflare Worker, 301s legados (AMP, categorias, Medellín) e headers de cache/segurança |
 | `scripts/migrate-wp.ts` | migração WP → Markdown com sanitização de spam |
 | `scripts/check-redirects.ts` | simula os 301 para 189 URLs legadas + varre links internos quebrados; `--live <url>` confere em produção |
 | `scripts/sanitize-report.txt` | relatório de cada link de spam removido |
