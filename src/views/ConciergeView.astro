@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { partnerUi } from '../i18n/partner';
+import { arrivalsUrl } from '../lib/arrivals';
 import HubHero from '../components/HubHero.astro';
 import type { Lang } from '../i18n/ui';
 import { useTranslations } from '../i18n/utils';
@@ -60,7 +61,7 @@ const pu = partnerUi[lang];
 
     <aside class="premium-surface flex flex-wrap items-center justify-between gap-4 rounded-[1.75rem] p-6 sm:p-8">
       <p class="text-xl font-semibold">{x.conciergeTransfer}</p>
-      <a href={pagePath(lang, 'transfer')} class="btn-primary">{x.conciergeTransferCta}</a>
+      <a href={arrivalsUrl(lang, 'concierge')} class="btn-primary" target="_blank" rel="sponsored noopener">{x.conciergeTransferCta}</a>
     </aside>
   </div>
 </BaseLayout>
