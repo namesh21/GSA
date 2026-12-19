@@ -3,6 +3,21 @@
   "trailingSlash": true,
   "redirects": [
     {
+      "source": "/traslado-aeroporto-medellin/",
+      "destination": "https://medellinarrivals.com/pt?utm_source=guiasanandres&utm_medium=partner&utm_campaign=traslado_mde&utm_content=redirect",
+      "permanent": false
+    },
+    {
+      "source": "/es/traslado-aeropuerto-medellin/",
+      "destination": "https://medellinarrivals.com/es?utm_source=guiasanandres&utm_medium=partner&utm_campaign=traslado_mde&utm_content=redirect",
+      "permanent": false
+    },
+    {
+      "source": "/en/medellin-airport-transfer/",
+      "destination": "https://medellinarrivals.com/?utm_source=guiasanandres&utm_medium=partner&utm_campaign=traslado_mde&utm_content=redirect",
+      "permanent": false
+    },
+    {
       "source": "/guia-de-medellin/amp/",
       "destination": "/medellin/",
       "permanent": true
